@@ -1002,3 +1002,38 @@ test('目押し：狙った目は CONFIG.DICE_AIM.chance の確率で出る・�
   const c = E.CONFIG.DICE_AIM.chance, expect = c + (1 - c) / 6;
   assert.ok(Math.abs(hit / 3000 - expect) < 0.04, `狙った目の割合 ${hit / 3000}（目安 ${expect}）`);
 });
+
+// 星4「凶夜の鵺」（2026-11-29）：凶兆のスキル（curse）と、狩り場のリーダー（prey）
+test('凶夜の鵺：星4で、初期構成が技力の上限内', () => {
+  assert.equal(E.starsOf('nue'), 4);
+  assert.equal(E.loadoutError('nue', E.defaultLoadout('nue')), null);
+});
+test('凶夜の鵺：スキルで敵前衛全員にダメージと、攻撃力・回復力ダウン', () => {
+  const s = star4Battle(['nue', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+  assert.ok(E.roll(s, 'player', fixed(3)).ok);
+  const pv = E.previewSkill(s, 'player', 0);
+  assert.deepEqual(pv.map(p => p.type), ['damage', 'curse']);
+  const hp = s.teams.cpu.map(u => u.hp);
+  assert.ok(E.useSkill(s, 'player', 0, null).ok);
+  s.teams.cpu.slice(0, 3).forEach((u, i) => {
+    assert.ok(u.hp < hp[i]);
+    if (u.hp > 0) { assert.deepEqual(u.weakAtk, { percent: 25, turns: 2 }); assert.deepEqual(u.weakHeal, { percent: 25, turns: 2 }); }
+  });
+  assert.equal(s.teams.cpu[3].weakAtk, undefined, '後衛は対象外');
+});
+test('凶夜の鵺（リーダー）：弱体・毒の敵には通常技の攻撃が1.2倍', () => {
+  const d = [1, 2, 3, 4, 5, 6].find(x => { const m = E.unitMove({ charId: 'gessen', loadout: E.defaultLoadout('gessen') }, x); return m.atk > 0 && !m.fx; });
+  const run = (leader, weak) => {
+    const s = star4Battle(['gessen', 'nue', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], leader);
+    if (weak) s.teams.cpu[0].weakHeal = { percent: 10, turns: 2 };
+    assert.ok(E.roll(s, 'player', fixed(d)).ok);
+    const hp = s.teams.cpu.map(u => u.hp);
+    assert.ok(E.useMove(s, 'player', 0).ok);
+    return s.teams.cpu.slice(0, 2).map((u, i) => hp[i] - u.hp);
+  };
+  const base = run(null, true), lead = run(1, true), plain = run(1, false);
+  assert.ok(lead[0] > base[0], '弱体の敵には強くなる');
+  assert.equal(lead[1], base[1], '弱体でない敵はそのまま');
+  assert.deepEqual(plain, base.map((x, i) => i === 0 ? plain[0] : x));
+  assert.equal(plain[0], base[0]);
+});

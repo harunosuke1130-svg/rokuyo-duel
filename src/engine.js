@@ -239,6 +239,9 @@
     if (src && unit.hp > 0 && unit.hp * 100 <= unit.maxHp * src.under) { b.mult *= src.mult; b.pinch = true; }
     const fs = traitOf(unit, 'firstStrike');
     if (fs && state.turnCount && state.turnCount[side] === 1) { b.mult *= fs.mult; b.firstStrike = true; }
+    // 狩り場（リーダースキル prey・2026-11-29〜）：毒・弱体の敵への通常技の攻撃 (100+percent)%（敵ごとに attackOn で掛ける）
+    const prey = leaderEffects(state, side).filter(e => e.type === 'prey').reduce((a, e) => a + (e.percent || 0), 0);
+    if (prey > 0) b.prey = prey;
     return b;
   }
   // 特性（キャラにずっと付いている効果）
@@ -248,7 +251,9 @@
   }
   // 1体への攻撃（連撃は回数に分けて当て、結界は最初の1回だけ）。状態は変えない
   function attackOn(move, boost, ch, t, attacker) {
-    const r = attackHits(move, boost, ch, t);
+    const preyHit = !!(boost.prey && move.atk > 0 && (t.poison || t.weakAtk || t.weakHeal));
+    const r0 = attackHits(move, preyHit ? Object.assign({}, boost, { mult: (boost.mult || 1) * (100 + boost.prey) / 100 }) : boost, ch, t);
+    const r = preyHit ? Object.assign({}, r0, { prey: true }) : r0;
     // 追撃（特性 pursuit）：相手がピンチなら、もう1回（1回目の percent%）
     const pu = traitOf(attacker, 'pursuit');
     if (pu && r.damage > 0 && t.hp > 0 && t.hp * 100 <= t.maxHp * pu.under) {
@@ -794,6 +799,18 @@
           return `${unitName(t)}${resist ? '（毒に強い）' : ''}`;
         });
         addLog(state, ctx, `［${skill.name}・毒］${team(state, targetSide)}前衛全員を毒にした（ターンの始めに${poisonAmount(state, side, eff.value, user)}ダメージ×${eff.turns}回）：${parts.join('、') || '対象なし'}`, 'damage');
+      } else if (eff.type === 'curse') {
+        // 凶兆（2026-11-29〜）：敵の生存前衛全員の攻撃力と回復力を percent% 下げる（その敵の陣営のターン turns 回ぶん）
+        const parts = frontAlive(state, targetSide).filter(i => state.teams[targetSide][i].hp > 0).map(i => {
+          const t = state.teams[targetSide][i];
+          t.weakAtk = { percent: eff.percent, turns: eff.turns };
+          t.weakHeal = { percent: eff.percent, turns: eff.turns };
+          const ev = ctx.events.slice().reverse().find(e => e.type === 'damage' && e.side === targetSide && e.idx === i && !e.poison);
+          if (ev) ev.status = 'weakAtk';
+          else ctx.events.push({ type: 'status', side: targetSide, idx: i, status: 'weakAtk' });
+          return unitName(t);
+        });
+        addLog(state, ctx, `［${skill.name}・凶兆］${team(state, targetSide)}前衛全員の攻撃力と回復力が${eff.percent}%下がった（${eff.turns}ターン）：${parts.join('、') || '対象なし'}`, 'damage');
       } else if (eff.type === 'cleanse') {
         // 浄化（2026-11-23〜）：味方前衛全員の毒・攻撃力ダウン・回復力ダウンを消す
         const parts = frontAlive(state, side).filter(i => { const u = state.teams[side][i]; return u.poison || u.weakAtk || u.weakHeal; }).map(i => {
@@ -890,6 +907,7 @@
         const notes = [];
         if (r.hits > 1) notes.push(`${r.hits}段`);
         if (r.pursuit) notes.push(`追撃+${r.pursuit}`);
+        if (r.prey) notes.push('狩り場');
         if (dev.guts) notes.push('根性で耐えた');
         if (r.advantage) notes.push('属性有利');
         if (r.barrier) notes.push(r.barrier === 'quarter' ? '4分の1結界' : '結界で半減');
@@ -1026,6 +1044,10 @@
         const base = (e.amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);
         return { type: 'damage', base, ignoreDefense: !!e.ignoreDefense,
           targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const r = computeSkillDamage(base, e.ignoreDefense, t); return { idx: i, name: unitName(t), damage: r.damage, barrier: r.barrier }; }) };
+      }
+      if (e.type === 'curse') {
+        return { type: 'curse', percent: e.percent, turns: e.turns,
+          targets: frontAlive(state, targetSide).map(i => ({ idx: i, name: unitName(state.teams[targetSide][i]) })) };
       }
       if (e.type === 'cleanse') {
         return { type: 'cleanse', targets: frontAlive(state, side).map(i => { const t = state.teams[side][i]; return { idx: i, name: unitName(t), poison: !!t.poison, weak: !!(t.weakAtk || t.weakHeal) }; }) };

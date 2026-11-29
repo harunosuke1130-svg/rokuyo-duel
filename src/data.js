@@ -2241,6 +2241,136 @@
         text: '味方前衛全員を、それぞれ回復力×10回復する。',
         effects: [{ type: 'heal', amount: 10 }]
       }
+    },
+    // ---- 自動追加 2026-11-29（第3弾「月下の百鬼夜行」・★は無作為 3 3 1 2 4 1）----
+    {
+      id: 'komainu', name: '阿吽の狛犬', glyph: '狛', maxHp: 142, element: 'holy', series: 3,
+      subTypes: ['神使', '獣'],
+      leaderSkill: { name: '参道の守り', text: '味方の固有スキルの回復の数字+5（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 5 }] },
+      trait: { name: '石の踏ん張り', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '阿吽の咆哮', atk: 20, heal: 0 },
+        { name: '社守りの息', atk: 0, heal: 12 },
+        { name: '石台の突進', atk: 14, heal: 0, fx: { type: 'weaken', stat: 'heal', percent: 25, turns: 2 } },
+        { name: '鈴緒の響き', atk: 5, heal: 6 },
+        { name: '獅子舞の牙', atk: 22, heal: 0 },
+        { name: '苔むす石の休息', atk: 0, heal: 11 },
+        { name: '阿形の大咆哮', atk: 32, heal: 0 },
+        { name: '吽形の守り', atk: 0, heal: 21 },
+        { name: '狛の神威', atk: 17, heal: 11 }
+      ],
+      skill: {
+        name: '阿吽の構え', cd: 4,
+        text: '味方前衛全員に結界を付ける。さらに、味方前衛全員をそれぞれ回復力×6回復する。',
+        effects: [{ type: 'barrier' }, { type: 'heal', amount: 6 }]
+      }
+    },
+    {
+      id: 'kashaneko', name: '夜駆けの火車猫', glyph: '車', maxHp: 136, element: 'fire', series: 3,
+      subTypes: ['妖怪', '獣'],
+      leaderSkill: { name: '火車の行列', text: '猛火属性の味方の通常技の攻撃の数字+3（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'fire', value: 3 }] },
+      trait: { name: '亡者さらい', text: '追撃：相手の前衛が HP3割以下なら、通常技がもう1回（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '火車の爪', atk: 22, heal: 0 },
+        { name: '縁側の毛づくろい', atk: 0, heal: 10 },
+        { name: '燃える車輪', atk: 18, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '鈴の首輪', atk: 6, heal: 5 },
+        { name: '炎の駆け抜け', atk: 24, heal: 0 },
+        { name: '屋根の上の昼寝', atk: 0, heal: 10 },
+        { name: '業火の大車輪', atk: 35, heal: 0 },
+        { name: '猫又の温もり', atk: 0, heal: 20 },
+        { name: '二股の尾火', atk: 20, heal: 9 }
+      ],
+      skill: {
+        name: '葬送の炎車', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。さらに敵前衛全員を毒にする（ターンの始めに攻撃力×2のダメージを2回。毒では倒れない・毒に強い敵には効かない）。',
+        effects: [{ type: 'damage', amount: 9, ignoreDefense: false }, { type: 'poison', value: 2, turns: 2 }]
+      }
+    },
+    {
+      id: 'azukiarai', name: '川辺の小豆洗い', glyph: '豆', maxHp: 92, element: 'water', series: 3,
+      subTypes: ['妖怪'],
+      leaderSkill: { name: 'しょきしょきの音', text: '水脈属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'water', value: 2 }] },
+      moves: [
+        { name: '小豆まき', atk: 10, heal: 0 },
+        { name: '川の水すくい', atk: 0, heal: 8 },
+        { name: 'ざるの振り下ろし', atk: 11, heal: 0 },
+        { name: '小豆の粒雨', atk: 2, heal: 5 },
+        { name: '川面のしぶき', atk: 12, heal: 0 },
+        { name: '橋の下の休み', atk: 0, heal: 7 },
+        { name: '洗い場の大水音', atk: 18, heal: 0 },
+        { name: '小豆粥の湯気', atk: 0, heal: 14 },
+        { name: '夜の川瀬歌', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: '小豆とごうか', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×8回復する。',
+        effects: [{ type: 'heal', amount: 8 }]
+      }
+    },
+    {
+      id: 'tanibiko', name: '谷渡りの山彦', glyph: '響', maxHp: 112, element: 'nature', series: 3,
+      subTypes: ['妖怪', '精霊'],
+      leaderSkill: { name: '木霊返し', text: '味方の固有スキルのダメージの数字+3（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 3 }] },
+      moves: [
+        { name: '谷間の呼び声', atk: 15, heal: 0 },
+        { name: '岩清水のひと口', atk: 0, heal: 10 },
+        { name: '岩跳ねの蹴り', atk: 13, heal: 0 },
+        { name: 'やまびこ遊び', atk: 4, heal: 6 },
+        { name: '崖くだりの体当たり', atk: 16, heal: 0 },
+        { name: '尾根の日向ぼっこ', atk: 0, heal: 9 },
+        { name: '千山の大反響', atk: 24, heal: 0 },
+        { name: '峰の湧き水', atk: 0, heal: 18 },
+        { name: '谷風の口笛', atk: 12, heal: 8 }
+      ],
+      skill: {
+        name: '返し声', cd: 3,
+        text: '確定した数字を1回振り直す。同じ数字が出ることもある。',
+        effects: [{ type: 'reroll' }]
+      }
+    },
+    {
+      id: 'nue', name: '凶夜の鵺', glyph: '鵺', maxHp: 176, element: 'dark', series: 3,
+      subTypes: ['妖怪', '魔獣'],
+      leaderSkill: { name: '闇夜の狩り場', text: '味方の通常技は、毒・攻撃力ダウン・回復力ダウンのどれかになっている敵には、攻撃が1.2倍になる。', effects: [{ type: 'prey', percent: 20 }] },
+      trait: { name: '黒雲の身', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '黒雲の爪', atk: 24, heal: 0 },
+        { name: '夜鳴きの子守唄', atk: 0, heal: 18 },
+        { name: '鵺の啼き声', atk: 16, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 30, turns: 2 } },
+        { name: '猿面の嘲笑', atk: 8, heal: 12 },
+        { name: '虎脚の踏み砕き', atk: 25, heal: 0 },
+        { name: '丑三つの羽休め', atk: 0, heal: 16 },
+        { name: '蛇尾の毒牙', atk: 30, heal: 0, fx: { type: 'poison', value: 3, turns: 3 } },
+        { name: '黒雲の癒し', atk: 0, heal: 26 },
+        { name: '平安の怪異', atk: 20, heal: 14 }
+      ],
+      skill: {
+        name: '凶兆の鳴き声', cd: 5,
+        text: '敵前衛全員に、それぞれ攻撃力×8のダメージ（属性倍率なし・結界は有効）。さらに敵前衛全員の攻撃力と回復力を25%下げる（その敵の陣営のターン2回ぶん）。',
+        effects: [{ type: 'damage', amount: 8, ignoreDefense: false }, { type: 'curse', percent: 25, turns: 2 }]
+      }
+    },
+    {
+      id: 'zashikiwarashi', name: '奥座敷のわらし', glyph: '座', maxHp: 95, element: 'holy', series: 3,
+      subTypes: ['妖怪', '福の神'],
+      leaderSkill: { name: '福の住む家', text: '味方全員の最大HPと初期HPを6%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 6 }] },
+      moves: [
+        { name: '手毬つき', atk: 9, heal: 0 },
+        { name: '福のおすそわけ', atk: 0, heal: 9 },
+        { name: 'おはじき弾き', atk: 10, heal: 0 },
+        { name: 'かくれんぼ', atk: 3, heal: 5 },
+        { name: '足音のいたずら', atk: 11, heal: 0 },
+        { name: '囲炉裏のぬくもり', atk: 0, heal: 8 },
+        { name: '座敷のどんちゃん', atk: 17, heal: 0 },
+        { name: '福招きの笑顔', atk: 0, heal: 15 },
+        { name: 'わらべ歌', atk: 7, heal: 8 }
+      ],
+      skill: {
+        name: '座敷の守り', cd: 3,
+        text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。',
+        effects: [{ type: 'barrier' }]
+      }
     }
   ];
 
