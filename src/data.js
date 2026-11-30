@@ -2371,6 +2371,135 @@
         text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。',
         effects: [{ type: 'barrier' }]
       }
+    },
+    // ---- 自動追加 2026-11-30（第3弾「月下の百鬼夜行」・★は無作為 1 2 3 1 3 1）----
+    {
+      id: 'tsurubeotoshi', name: '大樹の釣瓶落とし', glyph: '釣', maxHp: 94, element: 'dark', series: 3,
+      subTypes: ['妖怪'],
+      leaderSkill: { name: '夜梢の見張り', text: '呪闇属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'dark', value: 2 }] },
+      moves: [
+        { name: '頭上からどすん', atk: 11, heal: 0 },
+        { name: '枝の上の昼寝', atk: 0, heal: 8 },
+        { name: '釣瓶の振り子', atk: 12, heal: 0 },
+        { name: 'ころころ笑い', atk: 2, heal: 5 },
+        { name: '生首の噛みつき', atk: 12, heal: 0 },
+        { name: '夜露すすり', atk: 0, heal: 7 },
+        { name: '大釣瓶の落下', atk: 18, heal: 0 },
+        { name: '夜梢の安らぎ', atk: 0, heal: 14 },
+        { name: '秋夜の落とし物', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: 'どすん落とし', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 9, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'nureonna', name: '磯辺の濡れ女', glyph: '濡', maxHp: 112, element: 'water', series: 3,
+      subTypes: ['妖怪', '海の怪'],
+      leaderSkill: { name: '潮の子守唄', text: '味方の固有スキルの回復の数字+3（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 3 }] },
+      moves: [
+        { name: '濡れ髪の絡め', atk: 14, heal: 0 },
+        { name: '潮だまりの湯浴み', atk: 0, heal: 11 },
+        { name: '蛇身の締めつけ', atk: 13, heal: 0 },
+        { name: '磯の香り', atk: 3, heal: 6 },
+        { name: '大波の尾打ち', atk: 15, heal: 0 },
+        { name: '岩場のまどろみ', atk: 0, heal: 9 },
+        { name: '荒磯の大蛇巻き', atk: 22, heal: 0 },
+        { name: '引き潮の癒やし', atk: 0, heal: 17 },
+        { name: '赤子抱きの罠', atk: 11, heal: 8 }
+      ],
+      skill: {
+        name: '磯女の潮招き', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×11回復する。',
+        effects: [{ type: 'heal', amount: 11 }]
+      }
+    },
+    {
+      id: 'wanyudo', name: '炎輪の輪入道', glyph: '輪', maxHp: 140, element: 'fire', series: 3,
+      subTypes: ['妖怪', '車'],
+      leaderSkill: { name: '捨て身の炎輪', text: '反撃：味方の誰でも、自分がピンチ（HP3割以下）のとき通常技の攻撃2倍。', effects: [{ type: 'counter', mult: 2, under: 30 }] },
+      trait: { name: '辻の一番火', text: '先手：戦闘で自分の陣営の最初のターンだけ、通常技の攻撃1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '炎輪の轢き', atk: 22, heal: 0 },
+        { name: '牛車の休息', atk: 0, heal: 11 },
+        { name: '火輪の三連転', atk: 16, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '睨みの火花', atk: 6, heal: 5 },
+        { name: '大入道の頭突き', atk: 24, heal: 0 },
+        { name: '辻の焚き火', atk: 0, heal: 10 },
+        { name: '業炎の大輪', atk: 34, heal: 0 },
+        { name: '炎輪の温み', atk: 0, heal: 20 },
+        { name: '見るなの火', atk: 19, heal: 9 }
+      ],
+      skill: {
+        name: '片輪車の焦熱', cd: 4,
+        text: 'このターンの通常技の攻撃を1.5倍にする（回復は変わらない）。',
+        effects: [{ type: 'atkMultiplier', value: 1.5 }]
+      }
+    },
+    {
+      id: 'amefurikozo', name: '軒先の雨降り小僧', glyph: '滴', maxHp: 93, element: 'water', series: 3,
+      subTypes: ['妖怪'],
+      leaderSkill: { name: '恵みの雨音', text: '味方全員の最大HPと初期HPを4%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 4 }] },
+      moves: [
+        { name: '傘の小突き', atk: 10, heal: 0 },
+        { name: '雨水のひと口', atk: 0, heal: 9 },
+        { name: '水たまり跳ね', atk: 11, heal: 0 },
+        { name: '小雨のしずく', atk: 2, heal: 6 },
+        { name: '唐笠の雨打ち', atk: 12, heal: 0 },
+        { name: '軒下の雨やみ待ち', atk: 0, heal: 8 },
+        { name: '夕立の大雨', atk: 17, heal: 0 },
+        { name: '恵みの慈雨', atk: 0, heal: 14 },
+        { name: '雨乞いの舞', atk: 8, heal: 8 }
+      ],
+      skill: {
+        name: '通り雨', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×9回復する。',
+        effects: [{ type: 'heal', amount: 9 }]
+      }
+    },
+    {
+      id: 'rokurokubi', name: '行灯のろくろ首', glyph: '首', maxHp: 140, element: 'dark', series: 3,
+      subTypes: ['妖怪'],
+      leaderSkill: { name: '夜更けの怪談', text: '味方の固有スキルのダメージの数字+4（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 4 }] },
+      trait: { name: '油舐めの舌', text: '毒に強い：毒にならない。', effects: [{ type: 'poisonResist' }] },
+      moves: [
+        { name: '伸び首の噛みつき', atk: 22, heal: 0 },
+        { name: '行灯の油舐め', atk: 0, heal: 12 },
+        { name: '首絡めの締め', atk: 17, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: '夜なべの子守唄', atk: 5, heal: 6 },
+        { name: '長首の鞭打ち', atk: 24, heal: 0 },
+        { name: '屏風裏の転寝', atk: 0, heal: 11 },
+        { name: '百尺の大首振り', atk: 33, heal: 0 },
+        { name: '灯明の癒やし', atk: 0, heal: 21 },
+        { name: '抜け首の夜遊び', atk: 18, heal: 11 }
+      ],
+      skill: {
+        name: '抜け首の夜回り', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×12のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 12, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'chochinobake', name: '古寺の提灯お化け', glyph: '燈', maxHp: 94, element: 'fire', series: 3,
+      subTypes: ['妖怪', '道具'],
+      leaderSkill: { name: '古寺の肝試し', text: '味方の固有スキルのダメージの数字+2（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 2 }] },
+      moves: [
+        { name: '提灯の舌出し', atk: 10, heal: 0 },
+        { name: '蝋燭の灯り', atk: 0, heal: 8 },
+        { name: 'ぶら下がり体当たり', atk: 11, heal: 0 },
+        { name: 'ろうそく垂らし', atk: 2, heal: 5 },
+        { name: '破れ目の火吹き', atk: 13, heal: 0 },
+        { name: '軒先の揺らぎ', atk: 0, heal: 7 },
+        { name: '百灯の大火', atk: 18, heal: 0 },
+        { name: '灯籠流しの光', atk: 0, heal: 13 },
+        { name: '盆提灯の明かり', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: '一つ目の火吹き', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 9, ignoreDefense: false }]
+      }
     }
   ];
 
