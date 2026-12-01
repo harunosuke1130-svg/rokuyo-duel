@@ -2500,6 +2500,135 @@
         text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。',
         effects: [{ type: 'damage', amount: 9, ignoreDefense: false }]
       }
+    },
+    // ---- 自動追加 2026-12-01（第3弾「月下の百鬼夜行」・★は無作為 1 3 1 3 1 2）----
+    {
+      id: 'manekineko', name: '境内の招き猫', glyph: '招', maxHp: 95, element: 'holy', series: 3,
+      subTypes: ['妖怪', '縁起物'],
+      leaderSkill: { name: '千客万来', text: '聖光属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'holy', value: 2 }] },
+      moves: [
+        { name: '招き手の猫パンチ', atk: 10, heal: 0 },
+        { name: '日向の毛づくろい', atk: 0, heal: 8 },
+        { name: '小判の投げ銭', atk: 11, heal: 0 },
+        { name: '福招きの鈴', atk: 2, heal: 6 },
+        { name: '爪研ぎの一閃', atk: 12, heal: 0 },
+        { name: '縁側の丸まり', atk: 0, heal: 7 },
+        { name: '千両箱の一撃', atk: 17, heal: 0 },
+        { name: '福運の祈り', atk: 0, heal: 14 },
+        { name: '商売繁盛の舞', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: 'おいでおいで', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×9回復する。',
+        effects: [{ type: 'heal', amount: 9 }]
+      }
+    },
+    {
+      id: 'daitengu', name: '鞍馬の大天狗', glyph: '天', maxHp: 142, element: 'nature', series: 3,
+      subTypes: ['妖怪', '山の怪'],
+      leaderSkill: { name: '山伏の修行', text: '自然属性の味方の通常技の攻撃の数字+3（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'nature', value: 3 }] },
+      trait: { name: '神通力の追い風', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '羽団扇の突風', atk: 22, heal: 0 },
+        { name: '杉木立の瞑想', atk: 0, heal: 12 },
+        { name: '天狗礫', atk: 20, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '高下駄の踏み鳴らし', atk: 5, heal: 6 },
+        { name: '錫杖の打ち据え', atk: 24, heal: 0 },
+        { name: '霊峰の清水', atk: 0, heal: 11 },
+        { name: '大団扇の旋風', atk: 34, heal: 0 },
+        { name: '山神の加護', atk: 0, heal: 21 },
+        { name: '天狗倒しの轟き', atk: 19, heal: 10 }
+      ],
+      skill: {
+        name: '鞍馬颪', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×12のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 12, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'bakedanuki', name: '竹林の化け狸', glyph: '狸', maxHp: 94, element: 'nature', series: 3,
+      subTypes: ['妖怪', '獣'],
+      leaderSkill: { name: '腹鼓の宴', text: '味方全員の通常技の回復の数字+2（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 2 }] },
+      moves: [
+        { name: '腹鼓のぽんぽこ', atk: 10, heal: 0 },
+        { name: '笹の葉の昼寝', atk: 0, heal: 8 },
+        { name: '木の葉変化の体当たり', atk: 11, heal: 0 },
+        { name: 'とぼけ顔', atk: 2, heal: 5 },
+        { name: '徳利の振り回し', atk: 12, heal: 0 },
+        { name: '竹の子かじり', atk: 0, heal: 7 },
+        { name: '大入道化け', atk: 18, heal: 0 },
+        { name: '月見の腹鼓', atk: 0, heal: 13 },
+        { name: '茶釜の湯けむり', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: '木の葉隠れ', cd: 4,
+        text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。',
+        effects: [{ type: 'barrier' }]
+      }
+    },
+    {
+      id: 'hakutaku', name: '白峰の白澤', glyph: '澤', maxHp: 140, element: 'holy', series: 3,
+      subTypes: ['霊獣'],
+      leaderSkill: { name: '万妖の知恵', text: '味方の固有スキルの回復の数字+4（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 4 }] },
+      trait: { name: '九つの眼', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '霊角の突き', atk: 21, heal: 0 },
+        { name: '白雲の休らい', atk: 0, heal: 13 },
+        { name: '九眼の睨み', atk: 16, heal: 0, fx: { type: 'weaken', stat: 'heal', percent: 25, turns: 2 } },
+        { name: '吉兆の囁き', atk: 5, heal: 7 },
+        { name: '聖蹄の踏みつけ', atk: 23, heal: 0 },
+        { name: '霊峰の霞', atk: 0, heal: 11 },
+        { name: '白澤の大咆哮', atk: 32, heal: 0 },
+        { name: '辟邪の祈り', atk: 0, heal: 22 },
+        { name: '万象の教え', atk: 17, heal: 11 }
+      ],
+      skill: {
+        name: '白澤図の守り', cd: 4,
+        text: '味方前衛全員を、それぞれ回復力×12回復する。',
+        effects: [{ type: 'heal', amount: 12 }]
+      }
+    },
+    {
+      id: 'okuriinu', name: '夜道の送り犬', glyph: '送', maxHp: 93, element: 'dark', series: 3,
+      subTypes: ['妖怪', '獣'],
+      leaderSkill: { name: '夜道の見送り', text: '味方全員の最大HPと初期HPを4%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 4 }] },
+      moves: [
+        { name: '後ろからの噛みつき', atk: 11, heal: 0 },
+        { name: '道端のひと休み', atk: 0, heal: 8 },
+        { name: '遠吠え', atk: 11, heal: 0 },
+        { name: '草鞋の匂い嗅ぎ', atk: 2, heal: 5 },
+        { name: '飛びかかり', atk: 13, heal: 0 },
+        { name: '峠の水飲み', atk: 0, heal: 7 },
+        { name: '群れの襲いかかり', atk: 18, heal: 0 },
+        { name: '月下の伏せ', atk: 0, heal: 13 },
+        { name: '見送りの遠吠え', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: '転べば喰らう', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 9, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'hyottoko', name: '囲炉裏のひょっとこ', glyph: '竈', maxHp: 110, element: 'fire', series: 3,
+      subTypes: ['妖怪', '火の神'],
+      leaderSkill: { name: '火吹き竹の拍子', text: '猛火属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'fire', value: 2 }] },
+      moves: [
+        { name: '火吹き竹のひと吹き', atk: 15, heal: 0 },
+        { name: '囲炉裏端の団欒', atk: 0, heal: 10 },
+        { name: 'おどけ踊りの蹴り', atk: 14, heal: 0 },
+        { name: '尖り口の口笛', atk: 3, heal: 6 },
+        { name: '火箸の突き', atk: 16, heal: 0 },
+        { name: '炭火のぬくもり', atk: 0, heal: 9 },
+        { name: '竈神の大火', atk: 23, heal: 0 },
+        { name: '炉辺の湯気', atk: 0, heal: 17 },
+        { name: '里神楽の火舞', atk: 11, heal: 8 }
+      ],
+      skill: {
+        name: '火の粉ばらまき', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 11, ignoreDefense: false }]
+      }
     }
   ];
 
