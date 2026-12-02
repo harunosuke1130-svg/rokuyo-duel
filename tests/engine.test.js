@@ -1037,3 +1037,43 @@ test('凶夜の鵺（リーダー）：弱体・毒の敵には通常技の攻�
   assert.deepEqual(plain, base.map((x, i) => i === 0 ? plain[0] : x));
   assert.equal(plain[0], base[0]);
 });
+
+// 星4「黒潮の海坊主」（2026-12-02）：船呑みのスキル（engulf）と、引き潮のリーダー（ebb）
+test('黒潮の海坊主：星4で、初期構成が技力の上限内', () => {
+  assert.equal(E.starsOf('umibozu'), 4);
+  assert.equal(E.loadoutError('umibozu', E.defaultLoadout('umibozu')), null);
+});
+test('黒潮の海坊主：スキルは HP がいちばん少ない敵前衛1体に、結界を無視してダメージ', () => {
+  const s = star4Battle(['umibozu', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+  s.teams.cpu[1].hp = Math.floor(s.teams.cpu[1].maxHp / 2);
+  s.teams.cpu[1].barrier = true;
+  assert.ok(E.roll(s, 'player', fixed(3)).ok);
+  const pv = E.previewSkill(s, 'player', 0);
+  assert.equal(pv[0].type, 'engulf');
+  assert.equal(pv[0].targets.length, 1);
+  assert.equal(pv[0].targets[0].idx, 1);
+  const hp = s.teams.cpu.map(u => u.hp);
+  assert.ok(E.useSkill(s, 'player', 0, null).ok);
+  const dmg = 24 * E.unitAtk(s.teams.player[0]);
+  assert.equal(s.teams.cpu[1].hp, Math.max(0, hp[1] - dmg), '結界でも半減しない');
+  assert.equal(s.teams.cpu[1].barrier, true, '結界は消費しない');
+  assert.equal(s.teams.cpu[0].hp, hp[0], 'ほかの前衛はそのまま');
+  assert.equal(s.teams.cpu[2].hp, hp[2]);
+});
+test('黒潮の海坊主（リーダー）：敵の通常技の回復が20%減る', () => {
+  const ch = E.getChar('gessen');
+  const d = [1, 2, 3, 4, 5, 6].find(x => { const m = ch.moves[E.defaultLoadout('gessen')[x - 1]]; return m.heal > 0 && m.atk === 0 && !m.fx; });
+  const run = leader => {
+    const s = oldScale(E.createBattle(['gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen', 'mukai'], ['umibozu', 'suiju', 'raimei', 'gyakufu', 'kohaku', 'gessen']));
+    assert.ok(E.chooseFormation(s, 'player', [0, 1, 2], null).ok);
+    assert.ok(E.chooseFormation(s, 'cpu', [0, 1, 2], leader).ok);
+    assert.ok(E.rollInitiative(s, playerFirst()).ok);
+    s.teams.player.slice(0, 3).forEach(u => { u.hp = 1; });
+    assert.ok(E.roll(s, 'player', fixed(d)).ok);
+    assert.ok(E.useMove(s, 'player', 0).ok);
+    return s.teams.player[0].hp - 1;
+  };
+  const plain = run(null), ebb = run(0);
+  assert.ok(plain > 0);
+  assert.equal(ebb, Math.floor(plain * 0.8));
+});

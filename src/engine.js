@@ -286,7 +286,11 @@
   }
   // 通常技の回復の基礎値（（技の回復＋リーダーの加算）×回復力・疲労補正前）
   function moveHealBase(state, side, move, dice, unit) {
-    return move.heal > 0 ? (move.heal + leaderSum(state, side, 'healBonus') + lowDiceBonus(state, side, 'heal', dice)) * unitHeal(unit) : 0;
+    if (!(move.heal > 0)) return 0;
+    const base = (move.heal + leaderSum(state, side, 'healBonus') + lowDiceBonus(state, side, 'heal', dice)) * unitHeal(unit);
+    // 引き潮（敵のリーダースキル ebb・2026-12-02〜）：通常技の回復が percent% 減る
+    const ebb = leaderEffects(state, opp(side)).filter(e => e.type === 'ebb').reduce((a, e) => a + (e.percent || 0), 0);
+    return ebb > 0 ? Math.floor(base * Math.max(0, 100 - ebb) / 100) : base;
   }
 
   /* ---------- レベル ---------- */
@@ -482,6 +486,13 @@
     const pctText = pct < 100 ? `・回復疲労${pct}%：${base}→${amount}` : '';
     addLog(state, ctx, `［${sourceLabel}${pctText}］${team(state, side)}前衛全員を回復：${parts.join('、') || '対象なし'}`, 'heal');
     return total;
+  }
+
+  // 船呑み（engulf）の対象：敵の生存前衛で HP がいちばん少ない1体（同じなら前の枠）。いなければ null
+  function engulfTarget(state, side) {
+    const list = frontAlive(state, side).filter(i => state.teams[side][i].hp > 0);
+    if (!list.length) return null;
+    return list.reduce((b, i) => (state.teams[side][i].hp < state.teams[side][b].hp ? i : b), list[0]);
   }
 
   // 1体にダメージ（戦闘不能の判定は呼び出し側で一連の処理後に行う）
@@ -820,6 +831,15 @@
           return unitName(u);
         });
         addLog(state, ctx, `［${skill.name}・浄化］${parts.length ? `${team(state, side)}前衛の毒・弱体を消した：${parts.join('、')}` : '消す毒・弱体はなかった'}`, 'skill');
+      } else if (eff.type === 'engulf') {
+        // 船呑み（2026-12-02〜）：敵前衛のうち HP がいちばん少ない1体に、攻撃力×amount（防御・結界を無視）
+        const i = engulfTarget(state, targetSide);
+        if (i === null) { addLog(state, ctx, `［${skill.name}］対象がいない`, 'damage'); continue; }
+        const t = state.teams[targetSide][i];
+        const dmg = (eff.amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(user);
+        damageUnit(state, ctx, targetSide, i, dmg, false);
+        addLog(state, ctx, `［${skill.name}・防御無視］${team(state, targetSide)}の${unitName(t)}を呑み込んだ：${dmg}ダメージ（HP ${t.hp}/${t.maxHp}）`, 'damage');
+        damaged = true;
       } else if (eff.type === 'siphon') {
         // 魂の宴（2026-11-23〜）：敵前衛全員にダメージ、与えた合計の percent% だけ味方前衛全員がそれぞれ回復（回復疲労なし）
         let total = 0;
@@ -1051,6 +1071,11 @@
       }
       if (e.type === 'cleanse') {
         return { type: 'cleanse', targets: frontAlive(state, side).map(i => { const t = state.teams[side][i]; return { idx: i, name: unitName(t), poison: !!t.poison, weak: !!(t.weakAtk || t.weakHeal) }; }) };
+      }
+      if (e.type === 'engulf') {
+        const base = (e.amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);
+        const i = engulfTarget(state, targetSide);
+        return { type: 'engulf', base, targets: i === null ? [] : [{ idx: i, name: unitName(state.teams[targetSide][i]), damage: base }] };
       }
       if (e.type === 'siphon') {
         const base = (e.amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);

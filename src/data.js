@@ -2629,6 +2629,136 @@
         text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。',
         effects: [{ type: 'damage', amount: 11, ignoreDefense: false }]
       }
+    },
+    // ---- 自動追加 2026-12-02（第3弾「月下の百鬼夜行」・★は無作為 2 2 3 4 2 3）----
+    {
+      id: 'funayurei', name: '沖の船幽霊', glyph: '杓', maxHp: 108, element: 'water', series: 3,
+      subTypes: ['妖怪', '怨霊'],
+      leaderSkill: { name: '弔いの灯籠', text: '味方全員の通常技の回復の数字+2（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 2 }] },
+      moves: [
+        { name: '底抜け柄杓の水浴びせ', atk: 14, heal: 0 },
+        { name: '難破船の眠り', atk: 0, heal: 11 },
+        { name: '青白い手招き', atk: 13, heal: 0 },
+        { name: '舟唄の響き', atk: 3, heal: 7 },
+        { name: '櫂のひと振り', atk: 15, heal: 0 },
+        { name: '凪の海の漂い', atk: 0, heal: 10 },
+        { name: '幽霊船の体当たり', atk: 22, heal: 0 },
+        { name: '盂蘭盆の送り火', atk: 0, heal: 17 },
+        { name: '沖の漁火', atk: 10, heal: 9 }
+      ],
+      skill: {
+        name: '精霊流し', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×10回復する。',
+        effects: [{ type: 'heal', amount: 10 }]
+      }
+    },
+    {
+      id: 'hitotsume', name: '破れ寺の一つ目小僧', glyph: '眼', maxHp: 104, element: 'dark', series: 3,
+      subTypes: ['妖怪'],
+      leaderSkill: { name: '大目玉の睨み', text: '味方の固有スキルのダメージの数字+2（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 2 }] },
+      moves: [
+        { name: '豆腐盆の殴りつけ', atk: 15, heal: 0 },
+        { name: '本堂の居眠り', atk: 0, heal: 10 },
+        { name: 'あかんべえ', atk: 14, heal: 0 },
+        { name: '舌出しの驚かし', atk: 4, heal: 5 },
+        { name: '大目玉の体当たり', atk: 16, heal: 0 },
+        { name: '縁の下の雨宿り', atk: 0, heal: 9 },
+        { name: '鐘撞き棒の一撃', atk: 23, heal: 0 },
+        { name: '線香の煙休み', atk: 0, heal: 16 },
+        { name: '百目の見下ろし', atk: 12, heal: 8 }
+      ],
+      skill: {
+        name: 'ぎょろり', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×10のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 10, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'hououzui', name: '瑞雲の鳳凰', glyph: '鳳', maxHp: 138, element: 'holy', series: 3,
+      subTypes: ['霊獣', '鳥'],
+      leaderSkill: { name: '五色の羽衣', text: '戦闘開始時、味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'startBarrier' }] },
+      trait: { name: '朝焼けの羽ばたき', text: '先手：自分の陣営の最初のターンだけ、通常技の攻撃1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '瑞鳥の嘴', atk: 22, heal: 0 },
+        { name: '桐の梢の休み', atk: 0, heal: 13 },
+        { name: '五色の羽吹雪', atk: 19, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '慶雲の囀り', atk: 6, heal: 7 },
+        { name: '金色の翼打ち', atk: 24, heal: 0 },
+        { name: '竹の実の恵み', atk: 0, heal: 12 },
+        { name: '鳳凰天翔', atk: 33, heal: 0 },
+        { name: '甘露の雨', atk: 0, heal: 22 },
+        { name: '太平の舞', atk: 18, heal: 11 }
+      ],
+      skill: {
+        name: '鳳鳴の光', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×12のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 12, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'umibozu', name: '黒潮の海坊主', glyph: '坊', maxHp: 173, element: 'water', series: 3,
+      subTypes: ['妖怪', '海の怪'],
+      leaderSkill: { name: '引き潮の呪い', text: '敵の通常技の回復が20%減る（敵全員。回復0の技は関係なし）。', effects: [{ type: 'ebb', percent: 20 }] },
+      trait: { name: '底なしの追い込み', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '大波の張り手', atk: 26, heal: 0 },
+        { name: '凪の眠り', atk: 0, heal: 18 },
+        { name: '渦巻く大腕', atk: 18, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '潮だまりの癒し', atk: 8, heal: 14 },
+        { name: '黒潮の押し潰し', atk: 28, heal: 0 },
+        { name: '海霧の吐息', atk: 14, heal: 16, fx: { type: 'weaken', stat: 'heal', percent: 25, turns: 2 } },
+        { name: '千石船の丸呑み', atk: 40, heal: 0 },
+        { name: '深海の揺りかご', atk: 0, heal: 32 },
+        { name: '黒潮の大渦', atk: 24, heal: 18 }
+      ],
+      skill: {
+        name: '船呑み', cd: 4,
+        text: '敵前衛のうち HP がいちばん少ない1体に、攻撃力×24のダメージ（防御・結界を無視）。',
+        effects: [{ type: 'engulf', amount: 24 }]
+      }
+    },
+    {
+      id: 'ogama', name: '古池の大蝦蟇', glyph: '蟇', maxHp: 116, element: 'nature', series: 3,
+      subTypes: ['妖怪', '獣'],
+      leaderSkill: { name: '古池の主', text: '味方全員の最大HPと初期HPを5%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 5 }] },
+      moves: [
+        { name: '長い舌のひと巻き', atk: 13, heal: 0 },
+        { name: '睡蓮の葉陰', atk: 0, heal: 11 },
+        { name: '大口の飛びかかり', atk: 12, heal: 0 },
+        { name: '喉袋の鳴き声', atk: 3, heal: 6 },
+        { name: '大蝦蟇の踏みつけ', atk: 14, heal: 0 },
+        { name: '苔むす岩の休み', atk: 0, heal: 10 },
+        { name: '蝦蟇の大跳躍', atk: 21, heal: 0 },
+        { name: '蝦蟇の油', atk: 0, heal: 18 },
+        { name: '古池の水柱', atk: 10, heal: 9 }
+      ],
+      skill: {
+        name: 'がまの油売り', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×11回復する。',
+        effects: [{ type: 'heal', amount: 11 }]
+      }
+    },
+    {
+      id: 'hannya', name: '怨嗟の般若', glyph: '般', maxHp: 136, element: 'dark', series: 3,
+      subTypes: ['鬼', '怨霊'],
+      leaderSkill: { name: '嫉妬の炎', text: '反撃：味方の誰でも、自分がピンチ（HP3割以下）のとき通常技の攻撃2倍。', effects: [{ type: 'counter', mult: 2, under: 30 }] },
+      trait: { name: '執念の角', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '怨念の爪', atk: 23, heal: 0 },
+        { name: '面の裏の涙', atk: 0, heal: 12 },
+        { name: '恨みの呪詛', atk: 17, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: '鬼女の嘆き', atk: 5, heal: 7 },
+        { name: '双角の突き上げ', atk: 25, heal: 0 },
+        { name: '能舞台の静寂', atk: 0, heal: 11 },
+        { name: '般若の大口', atk: 34, heal: 0 },
+        { name: '鬼灯の供養', atk: 0, heal: 21 },
+        { name: '道成寺の鐘落とし', atk: 19, heal: 10 }
+      ],
+      skill: {
+        name: '鬼女の怨火', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×12のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 12, ignoreDefense: false }]
+      }
     }
   ];
 
