@@ -224,10 +224,20 @@
       .filter(e => e.type === 'atkBonus' && (e.scope === 'all' || (e.scope === 'element' && e.element === attackerChar.element)))
       .reduce((a, e) => a + e.value, 0);
   }
+  // 酒宴（リーダースキル carouse・2026-12-03〜）：味方が固有スキルを使ったターンは、通常技の攻撃の数字+value
+  function carouseBonus(state, side) {
+    if (!(state.turnSide === side && state.phase === 'action' && state.skillUsed)) return 0;
+    return leaderSum(state, side, 'carouse');
+  }
+  // 自分の HP が減っているほど強い固有スキル（rampage・2026-12-03〜）の数字：amount＋減った HP 1割ごとに per
+  function rampageAmount(eff, unit) {
+    const lost = Math.max(0, Math.min(10, Math.floor((unit.maxHp - unit.hp) * 10 / unit.maxHp)));
+    return eff.amount + lost * (eff.per || 0);
+  }
   // 通常技の攻撃強化：スキルの倍率・加算（そのターンのみ）＋リーダーの加算（どれも技の数字に足す）。power＝そのキャラの攻撃力
   function attackBoost(state, side, unit, dice) {
     const b = (state.turnSide === side && state.phase === 'action') ? state.boost : { mult: 1, bonus: 0 };
-    return { mult: b.mult, bonus: b.bonus + leaderAtkBonus(state, side, unitChar(unit)) + lowDiceBonus(state, side, 'atk', dice), power: unitAtk(unit) };
+    return { mult: b.mult, bonus: b.bonus + leaderAtkBonus(state, side, unitChar(unit)) + lowDiceBonus(state, side, 'atk', dice) + carouseBonus(state, side), power: unitAtk(unit) };
   }
   // 技の効果込みの攻撃強化（ピンチ：HP が少ないと倍）
   // 反撃：使うキャラ自身が HP under% 以下なら攻撃 mult 倍（技の効果 pinch とリーダースキル counter。重ねても1回だけ）
@@ -874,6 +884,17 @@
         });
         addLog(state, ctx, `［${skill.name}］${parts.length ? `毒が一気に回った：${parts.join('、')}` : '毒になっている敵前衛がいない'}`, 'damage');
         if (parts.length) damaged = true;
+      } else if (eff.type === 'rampage') {
+        // 鬼の大盃（2026-12-03〜）：敵前衛全員にダメージ。自分の HP が減っているほど強い（属性倍率なし・結界は有効）
+        const amt = rampageAmount(eff, user);
+        const parts = frontAlive(state, targetSide).map(i => {
+          const t = state.teams[targetSide][i];
+          const r = computeSkillDamage((amt + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(user), false, t);
+          damageUnit(state, ctx, targetSide, i, r.damage, r.barrier);
+          return `${unitName(t)} ${r.damage}${r.barrier ? '（結界で半減）' : ''}（HP ${t.hp}/${t.maxHp}）`;
+        });
+        addLog(state, ctx, `［${skill.name}・数字${amt}］${team(state, targetSide)}前衛全員にダメージ：${parts.join('、') || '対象なし'}`, 'damage');
+        damaged = true;
       } else if (eff.type === 'damage') {
         const targets = frontAlive(state, targetSide); // 処理開始時の敵前衛だけが対象
         const parts = targets.map(i => {
@@ -1064,6 +1085,12 @@
         const base = (e.amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);
         return { type: 'damage', base, ignoreDefense: !!e.ignoreDefense,
           targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const r = computeSkillDamage(base, e.ignoreDefense, t); return { idx: i, name: unitName(t), damage: r.damage, barrier: r.barrier }; }) };
+      }
+      if (e.type === 'rampage') {
+        const amount = rampageAmount(e, unit);
+        const base = (amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);
+        return { type: 'rampage', amount, extra: amount - e.amount, base,
+          targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const r = computeSkillDamage(base, false, t); return { idx: i, name: unitName(t), damage: r.damage, barrier: r.barrier }; }) };
       }
       if (e.type === 'curse') {
         return { type: 'curse', percent: e.percent, turns: e.turns,

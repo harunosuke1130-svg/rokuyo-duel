@@ -1077,3 +1077,39 @@ test('黒潮の海坊主（リーダー）：敵の通常技の回復が20%減�
   assert.ok(plain > 0);
   assert.equal(ebb, Math.floor(plain * 0.8));
 });
+
+// 星4「大江山の酒呑童子」（2026-12-03）：HP が減るほど強いスキル（rampage）と、酒宴のリーダー（carouse）
+test('大江山の酒呑童子：星4で、初期構成が技力の上限内', () => {
+  assert.equal(E.starsOf('shutendoji'), 4);
+  assert.equal(E.loadoutError('shutendoji', E.defaultLoadout('shutendoji')), null);
+});
+test('大江山の酒呑童子：スキルは敵前衛全員にダメージ、HP が減った1割ごとに数字+1', () => {
+  const dealt = hpRate => {
+    const s = star4Battle(['shutendoji', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+    const u = s.teams.player[0];
+    u.hp = Math.ceil(u.maxHp * hpRate);
+    assert.ok(E.roll(s, 'player', fixed(3)).ok);
+    const pv = E.previewSkill(s, 'player', 0);
+    assert.equal(pv[0].type, 'rampage');
+    const hp = s.teams.cpu.map(x => x.hp);
+    assert.ok(E.useSkill(s, 'player', 0, null).ok);
+    pv[0].targets.forEach(t => assert.equal(s.teams.cpu[t.idx].hp, Math.max(0, hp[t.idx] - t.damage), '予測と同じ'));
+    return pv[0];
+  };
+  const full = dealt(1), half = dealt(0.5);
+  assert.equal(full.amount, 8);
+  assert.equal(half.amount, 13);
+  assert.equal(full.targets.length, 3);
+});
+test('大江山の酒呑童子（リーダー）：味方が固有スキルを使ったターンは、通常技の攻撃の数字+4', () => {
+  const s = star4Battle(['gessen', 'shutendoji', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], 1);
+  assert.ok(E.roll(s, 'player', fixed(3)).ok);
+  const before = E.attackBoost(s, 'player', s.teams.player[0]).bonus;
+  assert.ok(E.useSkill(s, 'player', 0, null).ok);
+  const after = E.attackBoost(s, 'player', s.teams.player[0]).bonus;
+  assert.equal(after - before - (s.boost.bonus || 0), 4);
+  const s2 = star4Battle(['gessen', 'shutendoji', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+  assert.ok(E.roll(s2, 'player', fixed(3)).ok);
+  assert.ok(E.useSkill(s2, 'player', 0, null).ok);
+  assert.equal(E.attackBoost(s2, 'player', s2.teams.player[0]).bonus, s2.boost.bonus || 0, 'リーダーでなければ増えない');
+});

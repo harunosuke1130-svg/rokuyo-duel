@@ -2759,6 +2759,134 @@
         text: '敵前衛全員に、それぞれ攻撃力×12のダメージ（属性倍率なし・結界は有効）。',
         effects: [{ type: 'damage', amount: 12, ignoreDefense: false }]
       }
+    },
+    // ---- 自動追加 2026-12-03（第3弾「月下の百鬼夜行」・★は無作為 2 4 1 2 1 2）----
+    {
+      id: 'gyokuto', name: '月影の玉兎', glyph: '兎', maxHp: 108, element: 'holy', series: 3,
+      subTypes: ['霊獣', '月'],
+      leaderSkill: { name: '月宮の加護', text: '味方の固有スキルの回復の数字+2（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 2 }] },
+      moves: [
+        { name: '杵つきの一撃', atk: 14, heal: 0 },
+        { name: '月見団子の休み', atk: 0, heal: 11 },
+        { name: '月夜の跳ね蹴り', atk: 13, heal: 0 },
+        { name: '月光の子守唄', atk: 3, heal: 7 },
+        { name: '臼転がし', atk: 15, heal: 0 },
+        { name: '薄野の昼寝', atk: 0, heal: 9 },
+        { name: '満月の大跳躍', atk: 22, heal: 0 },
+        { name: '不老の霊薬', atk: 0, heal: 17 },
+        { name: '月の餅つき', atk: 10, heal: 9 }
+      ],
+      skill: {
+        name: '望月の雫', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×10回復する。',
+        effects: [{ type: 'heal', amount: 10 }]
+      }
+    },
+    {
+      id: 'shutendoji', name: '大江山の酒呑童子', glyph: '酒', maxHp: 180, element: 'fire', series: 3,
+      subTypes: ['鬼', '妖怪の王'],
+      leaderSkill: { name: '百鬼の酒宴', text: '味方が固有スキルを使ったターンは、通常技の攻撃の数字+4（味方全員・攻撃0の技は除く）。', effects: [{ type: 'carouse', value: 4 }] },
+      trait: { name: '鬼の不死身', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '鬼の金棒', atk: 19, heal: 0 },
+        { name: '酔いどれの高鼾', atk: 0, heal: 14 },
+        { name: '大盃の酒浴び', atk: 16, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '酒宴の歌声', atk: 6, heal: 9 },
+        { name: '大江山の大暴れ', atk: 22, heal: 0 },
+        { name: '神便鬼毒の一口', atk: 9, heal: 7, fx: { type: 'drain', percent: 30 } },
+        { name: '鬼王の大金棒', atk: 30, heal: 0 },
+        { name: '不老の酒泉', atk: 0, heal: 24 },
+        { name: '鬼ヶ城の宴', atk: 16, heal: 12 }
+      ],
+      skill: {
+        name: '鬼の大盃', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×8のダメージ（属性倍率なし・結界は有効）。自分の HP が減っているほど強く、減った HP 1割ごとに数字+1（最大+10）。',
+        effects: [{ type: 'rampage', amount: 8, per: 1 }]
+      }
+    },
+    {
+      id: 'sunekosuri', name: '畦道のすねこすり', glyph: '脛', maxHp: 92, element: 'nature', series: 3,
+      subTypes: ['妖怪', '獣'],
+      leaderSkill: { name: '野辺の温もり', text: '味方全員の最大HPと初期HPを4%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 4 }] },
+      moves: [
+        { name: '足元のすり寄り', atk: 10, heal: 0 },
+        { name: '雨夜の丸まり', atk: 0, heal: 8 },
+        { name: '脛こすりの転ばせ', atk: 11, heal: 0 },
+        { name: 'ふわふわ尻尾', atk: 2, heal: 6 },
+        { name: 'ごろんと体当たり', atk: 12, heal: 0 },
+        { name: '草むらの隠れ寝', atk: 0, heal: 7 },
+        { name: '雨夜の大転がし', atk: 17, heal: 0 },
+        { name: '野の花の香り', atk: 0, heal: 14 },
+        { name: '夜道のじゃれつき', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: 'すりすり', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×8のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 8, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'ippondatara', name: '鍛冶場の一本だたら', glyph: '鞴', maxHp: 106, element: 'fire', series: 3,
+      subTypes: ['妖怪', '山の怪'],
+      leaderSkill: { name: '火床の守り', text: '猛火属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'fire', value: 2 }] },
+      moves: [
+        { name: '炉の火の粉', atk: 15, heal: 0 },
+        { name: '鍛冶場の一服', atk: 0, heal: 9 },
+        { name: '大槌の一打', atk: 14, heal: 0 },
+        { name: '鞴の熱風', atk: 4, heal: 5 },
+        { name: '焼き入れの刃', atk: 16, heal: 0 },
+        { name: '炭火の温もり', atk: 0, heal: 10 },
+        { name: 'たたら吹きの業火', atk: 23, heal: 0 },
+        { name: '湯治の湯けむり', atk: 0, heal: 16 },
+        { name: '一本足の跳ね打ち', atk: 12, heal: 8 }
+      ],
+      skill: {
+        name: '玉鋼の鍛錬', cd: 3,
+        text: '敵前衛全員に、それぞれ攻撃力×10のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 10, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'sarakazoe', name: '古井戸の皿数え', glyph: '皿', maxHp: 93, element: 'water', series: 3,
+      subTypes: ['妖怪', '怨霊'],
+      leaderSkill: { name: '井戸の清水', text: '味方全員の通常技の回復の数字+1（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 1 }] },
+      moves: [
+        { name: '割れ皿の投げつけ', atk: 10, heal: 0 },
+        { name: '井戸底の眠り', atk: 0, heal: 8 },
+        { name: '一枚足りない嘆き', atk: 11, heal: 0 },
+        { name: '井戸水の雫', atk: 2, heal: 7 },
+        { name: '釣瓶の振り回し', atk: 12, heal: 0 },
+        { name: '夜霧のすすり泣き', atk: 0, heal: 7 },
+        { name: '九枚目の悲鳴', atk: 17, heal: 0 },
+        { name: '清水の湧き出し', atk: 0, heal: 14 },
+        { name: '皿屋敷の怨み', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: 'いちまい、にまい', cd: 3,
+        text: '味方前衛全員を、それぞれ回復力×9回復する。',
+        effects: [{ type: 'heal', amount: 9 }]
+      }
+    },
+    {
+      id: 'nozuchi', name: '藪陰の野槌', glyph: '槌', maxHp: 114, element: 'nature', series: 3,
+      subTypes: ['妖怪', '蛇'],
+      leaderSkill: { name: '藪の主', text: '自然属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'nature', value: 2 }] },
+      moves: [
+        { name: '丸呑みの大口', atk: 13, heal: 0 },
+        { name: '藪の昼寝', atk: 0, heal: 11 },
+        { name: '坂の転がり落とし', atk: 12, heal: 0 },
+        { name: '野原の息吹', atk: 3, heal: 6 },
+        { name: '槌頭の頭突き', atk: 14, heal: 0 },
+        { name: '草いきれの休み', atk: 0, heal: 10 },
+        { name: '山道の大転がり', atk: 21, heal: 0 },
+        { name: '山野の滋養', atk: 0, heal: 18 },
+        { name: '藪蛇の噛みつき', atk: 10, heal: 9 }
+      ],
+      skill: {
+        name: '藪の守り', cd: 3,
+        text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。',
+        effects: [{ type: 'barrier' }]
+      }
     }
   ];
 
