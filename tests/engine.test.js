@@ -1113,3 +1113,40 @@ test('大江山の酒呑童子（リーダー）：味方が固有スキルを�
   assert.ok(E.useSkill(s2, 'player', 0, null).ok);
   assert.equal(E.attackBoost(s2, 'player', s2.teams.player[0]).bonus, s2.boost.bonus || 0, 'リーダーでなければ増えない');
 });
+
+// 星4「瑞光の麒麟」（2026-12-04）：出目が大きいほど強いスキル（auspice）と、ターンの始めに敵前衛を打つリーダー（smite）
+test('瑞光の麒麟：星4で、初期構成が技力の上限内', () => {
+  assert.equal(E.starsOf('kirin'), 4);
+  assert.equal(E.loadoutError('kirin', E.defaultLoadout('kirin')), null);
+});
+test('瑞光の麒麟：スキルは敵前衛全員にダメージ、数字は4＋出目×2', () => {
+  const dealt = d => {
+    const s = star4Battle(['kirin', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+    assert.ok(E.roll(s, 'player', fixed(d)).ok);
+    const pv = E.previewSkill(s, 'player', 0);
+    assert.equal(pv[0].type, 'auspice');
+    const hp = s.teams.cpu.map(x => x.hp);
+    assert.ok(E.useSkill(s, 'player', 0, null).ok);
+    pv[0].targets.forEach(t => assert.equal(s.teams.cpu[t.idx].hp, Math.max(0, hp[t.idx] - t.damage), '予測と同じ'));
+    return pv[0];
+  };
+  assert.equal(dealt(1).amount, 6);
+  const six = dealt(6);
+  assert.equal(six.amount, 16);
+  assert.equal(six.targets.length, 3);
+});
+test('瑞光の麒麟（リーダー）：自分のターンの始めに敵前衛全員へ攻撃力×3（倒れない）', () => {
+  const s = oldScale(E.createBattle(['gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen', 'kirin'], ['kirin', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen']));
+  assert.ok(E.chooseFormation(s, 'player', [0, 1, 2], null).ok);
+  assert.ok(E.chooseFormation(s, 'cpu', [0, 1, 2], 0).ok);
+  assert.ok(E.rollInitiative(s, playerFirst()).ok);
+  const amount = 3 * E.unitAtk(s.teams.cpu[0]);
+  s.teams.player[2].hp = 2;
+  assert.ok(E.roll(s, 'player', fixed(6)).ok);
+  assert.ok(E.useMove(s, 'player', 0).ok);
+  assert.equal(s.turnSide, 'cpu');
+  assert.equal(s.teams.player[0].hp, s.teams.player[0].maxHp - amount);
+  assert.equal(s.teams.player[1].hp, s.teams.player[1].maxHp - amount);
+  assert.equal(s.teams.player[2].hp, 1, 'これでは倒れない');
+  assert.equal(s.teams.player[3].hp, s.teams.player[3].maxHp, '後衛には当たらない');
+});

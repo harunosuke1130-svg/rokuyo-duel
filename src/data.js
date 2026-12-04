@@ -2887,6 +2887,94 @@
         text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。',
         effects: [{ type: 'barrier' }]
       }
+    },
+    // ---- 自動追加 2026-12-04（第3弾「月下の百鬼夜行」・★は無作為 1 4 3 3 3 3 → 残り4体なので先頭4つ 1 4 3 3）----
+    {
+      id: 'mokumokuren', name: '破れ障子の目目連', glyph: '障', maxHp: 93, element: 'dark', series: 3,
+      subTypes: ['妖怪', '付喪神'],
+      leaderSkill: { name: '千の目の見張り', text: '味方の固有スキルの直接ダメージの数字+1（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 1 }] },
+      moves: [
+        { name: '障子の目つぶし', atk: 11, heal: 0 },
+        { name: '破れ目の居眠り', atk: 0, heal: 8 },
+        { name: 'じろりと睨み', atk: 10, heal: 0 },
+        { name: '紙貼りの繕い', atk: 3, heal: 6 },
+        { name: '桟の格子打ち', atk: 12, heal: 0 },
+        { name: '空き家の静けさ', atk: 0, heal: 7 },
+        { name: '千の目の凝視', atk: 17, heal: 0 },
+        { name: '月明かりの障子', atk: 0, heal: 14 },
+        { name: '目くばせの戯れ', atk: 8, heal: 7 }
+      ],
+      skill: {
+        name: 'のぞき見', cd: 3,
+        text: 'このターンの通常技の攻撃の数字+3（敵前衛全員・攻撃0の技は除く）。',
+        effects: [{ type: 'atkBonus', value: 3 }]
+      }
+    },
+    {
+      id: 'kirin', name: '瑞光の麒麟', glyph: '麒', maxHp: 177, element: 'holy', series: 3,
+      subTypes: ['霊獣', '瑞獣'],
+      leaderSkill: { name: '麒麟の瑞光', text: '自分のターンの始めごとに、敵前衛全員に、それぞれリーダーの攻撃力×3のダメージ（属性倍率・結界は関係なし・これでは倒れない＝HP1で止まる・リーダーが戦闘不能なら起きない）。', effects: [{ type: 'smite', value: 3 }] },
+      trait: { name: '仁獣の追い風', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '一角の突き', atk: 20, heal: 0 },
+        { name: '瑞雲の休息', atk: 0, heal: 16 },
+        { name: '雷蹄の三連', atk: 18, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '慈しみの鳴き声', atk: 8, heal: 10 },
+        { name: '天翔ける蹄', atk: 24, heal: 0 },
+        { name: '五彩の祝福', atk: 12, heal: 12, fx: { type: 'guard' } },
+        { name: '聖獣の大雷光', atk: 32, heal: 0 },
+        { name: '仁徳の慈雨', atk: 0, heal: 25 },
+        { name: '太平の吉兆', atk: 17, heal: 13 }
+      ],
+      skill: {
+        name: '瑞兆の雷光', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×（4＋出目×2）のダメージ（属性倍率なし・結界は有効）。出目が大きいほど強い（出目1で×6、出目6で×16）。',
+        effects: [{ type: 'auspice', amount: 4, per: 2 }]
+      }
+    },
+    {
+      id: 'omukade', name: '三上山の大百足', glyph: '蜈', maxHp: 136, element: 'fire', series: 3,
+      subTypes: ['妖怪', '蟲'],
+      leaderSkill: { name: '百の脚の進撃', text: '猛火属性の味方の通常技の攻撃の数字+3（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'fire', value: 3 }] },
+      trait: { name: '山巻きの先陣', text: '先手：戦闘で自分の陣営の最初のターンだけ、通常技の攻撃1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '大顎の噛み砕き', atk: 21, heal: 0 },
+        { name: '岩陰の脱皮', atk: 0, heal: 12 },
+        { name: '百足の毒牙', atk: 14, heal: 0, fx: { type: 'poison', value: 3, turns: 3 } },
+        { name: '火照る甲殻', atk: 6, heal: 6 },
+        { name: '七巻き半の締めつけ', atk: 24, heal: 0 },
+        { name: '山の霊泉', atk: 0, heal: 9 },
+        { name: '燃える百の脚', atk: 33, heal: 0 },
+        { name: '龍神の湖の水', atk: 0, heal: 20 },
+        { name: '紅い甲羅の体当たり', atk: 18, heal: 9 }
+      ],
+      skill: {
+        name: '炎の百足行列', cd: 4,
+        text: '敵前衛全員に、それぞれ攻撃力×12のダメージ（属性倍率なし・結界は有効）。',
+        effects: [{ type: 'damage', amount: 12, ignoreDefense: false }]
+      }
+    },
+    {
+      id: 'ushioni', name: '荒磯の牛鬼', glyph: '牛', maxHp: 142, element: 'water', series: 3,
+      subTypes: ['鬼', '海の怪'],
+      leaderSkill: { name: '磯の主', text: '水脈属性の味方の通常技の攻撃の数字+3（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'water', value: 3 }] },
+      trait: { name: '鬼の執念', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '牛角の突進', atk: 20, heal: 0 },
+        { name: '潮だまりの休み', atk: 0, heal: 13 },
+        { name: '生き血すすり', atk: 15, heal: 0, fx: { type: 'drain', percent: 30 } },
+        { name: '磯波の泡', atk: 4, heal: 8 },
+        { name: '蜘蛛脚の踏みつけ', atk: 22, heal: 0 },
+        { name: '満ち潮の癒し', atk: 0, heal: 12 },
+        { name: '荒磯の大津波', atk: 31, heal: 0 },
+        { name: '深海の滋養', atk: 0, heal: 22 },
+        { name: '濡れ女の加勢', atk: 16, heal: 11 }
+      ],
+      skill: {
+        name: '牛鬼の大咆哮', cd: 4,
+        text: 'このターンの通常技の攻撃を1.5倍にする（敵前衛全員・回復は変わらない）。',
+        effects: [{ type: 'atkMultiplier', value: 1.5 }]
+      }
     }
   ];
 

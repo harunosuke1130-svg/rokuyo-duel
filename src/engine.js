@@ -234,6 +234,10 @@
     const lost = Math.max(0, Math.min(10, Math.floor((unit.maxHp - unit.hp) * 10 / unit.maxHp)));
     return eff.amount + lost * (eff.per || 0);
   }
+  // 出目で強さが変わる固有スキル（auspice・2026-12-04〜）の数字：amount＋出目×per
+  function auspiceAmount(state, eff) {
+    return eff.amount + (state.dice || 0) * (eff.per || 0);
+  }
   // 通常技の攻撃強化：スキルの倍率・加算（そのターンのみ）＋リーダーの加算（どれも技の数字に足す）。power＝そのキャラの攻撃力
   function attackBoost(state, side, unit, dice) {
     const b = (state.turnSide === side && state.phase === 'action') ? state.boost : { mult: 1, bonus: 0 };
@@ -562,6 +566,22 @@
       const lu = state.teams[side][state.leader[side]];
       healFront(state, ctx, side, regen * unitHeal(lu), unitChar(lu).leaderSkill.name);
     }
+    // リーダースキル smite（2026-12-04〜）：自分のターンの開始時、敵の生存前衛全員に「リーダーの攻撃力×value」のダメージ
+    //   （属性倍率・結界は関係なし。これでは倒れない＝HP1で止まる。リーダーが戦闘不能なら起きない）
+    const smite = leaderSum(state, side, 'smite');
+    const su = smite > 0 ? state.teams[side][state.leader[side]] : null;
+    if (su && isAlive(su)) {
+      const os = opp(side);
+      const amount = smite * unitAtk(su);
+      const parts = frontAlive(state, os).map(i => {
+        const t = state.teams[os][i];
+        const dmg = Math.max(0, Math.min(amount, t.hp - 1));
+        t.hp -= dmg;
+        if (dmg > 0) ctx.events.push({ type: 'damage', side: os, idx: i, amount: dmg, smite: true });
+        return `${unitName(t)} ${dmg}（HP ${t.hp}/${t.maxHp}）`;
+      });
+      if (parts.length) addLog(state, ctx, `［${unitChar(su).leaderSkill.name}］${team(state, os)}前衛全員にダメージ：${parts.join('、')}`, 'damage');
+    }
   }
 
   function endTurn(state, ctx) {
@@ -884,6 +904,17 @@
         });
         addLog(state, ctx, `［${skill.name}］${parts.length ? `毒が一気に回った：${parts.join('、')}` : '毒になっている敵前衛がいない'}`, 'damage');
         if (parts.length) damaged = true;
+      } else if (eff.type === 'auspice') {
+        // 瑞兆の雷光（2026-12-04〜）：敵前衛全員にダメージ。出目が大きいほど強い（属性倍率なし・結界は有効）
+        const amt = auspiceAmount(state, eff);
+        const parts = frontAlive(state, targetSide).map(i => {
+          const t = state.teams[targetSide][i];
+          const r = computeSkillDamage((amt + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(user), false, t);
+          damageUnit(state, ctx, targetSide, i, r.damage, r.barrier);
+          return `${unitName(t)} ${r.damage}${r.barrier ? '（結界で半減）' : ''}（HP ${t.hp}/${t.maxHp}）`;
+        });
+        addLog(state, ctx, `［${skill.name}・数字${amt}］${team(state, targetSide)}前衛全員にダメージ：${parts.join('、') || '対象なし'}`, 'damage');
+        damaged = true;
       } else if (eff.type === 'rampage') {
         // 鬼の大盃（2026-12-03〜）：敵前衛全員にダメージ。自分の HP が減っているほど強い（属性倍率なし・結界は有効）
         const amt = rampageAmount(eff, user);
@@ -1085,6 +1116,12 @@
         const base = (e.amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);
         return { type: 'damage', base, ignoreDefense: !!e.ignoreDefense,
           targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const r = computeSkillDamage(base, e.ignoreDefense, t); return { idx: i, name: unitName(t), damage: r.damage, barrier: r.barrier }; }) };
+      }
+      if (e.type === 'auspice') {
+        const amount = auspiceAmount(state, e);
+        const base = (amount + leaderSum(state, side, 'skillDamageBonus')) * unitAtk(unit);
+        return { type: 'auspice', amount, dice: state.dice || 0, base,
+          targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const r = computeSkillDamage(base, false, t); return { idx: i, name: unitName(t), damage: r.damage, barrier: r.barrier }; }) };
       }
       if (e.type === 'rampage') {
         const amount = rampageAmount(e, unit);
