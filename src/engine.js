@@ -481,14 +481,15 @@
   /* ---------- 内部処理 ---------- */
   // 味方の生存前衛全員を回復（後衛・戦闘不能は対象外）
   // 戻り値：実際に回復した量の合計
-  function healFront(state, ctx, side, base, sourceLabel) {
+  // includeBack：後衛も回復する（固有スキル giftHeal＝聖夜の贈り物・2026-12-06〜）
+  function healFront(state, ctx, side, base, sourceLabel, includeBack) {
     if (base <= 0) return 0;
     const fr = fatigueRound(state, side);
     const pct = healPercent(fr);
     const amount = fatiguedHeal(base, fr);
     const parts = [];
     let total = 0;
-    frontAlive(state, side).forEach(i => {
+    (includeBack ? aliveIndexes(state, side) : frontAlive(state, side)).forEach(i => {
       const unit = state.teams[side][i];
       const before = unit.hp;
       unit.hp = Math.min(unit.maxHp, unit.hp + amount);
@@ -498,7 +499,7 @@
       ctx.events.push({ type: 'heal', side, idx: i, amount: gained });
     });
     const pctText = pct < 100 ? `・回復疲労${pct}%：${base}→${amount}` : '';
-    addLog(state, ctx, `［${sourceLabel}${pctText}］${team(state, side)}前衛全員を回復：${parts.join('、') || '対象なし'}`, 'heal');
+    addLog(state, ctx, `［${sourceLabel}${pctText}］${team(state, side)}${includeBack ? '全員' : '前衛全員'}を回復：${parts.join('、') || '対象なし'}`, 'heal');
     return total;
   }
 
@@ -565,6 +566,18 @@
     if (regen > 0 && frontAlive(state, side).some(i => state.teams[side][i].hp < state.teams[side][i].maxHp)) {
       const lu = state.teams[side][state.leader[side]];
       healFront(state, ctx, side, regen * unitHeal(lu), unitChar(lu).leaderSkill.name);
+    }
+    // リーダースキル presents（2026-12-06〜・サンタクロース専用）：自分のターンの開始時、固有スキルの残り待ちがいちばん長い味方（生存）の待ちを value 減らす
+    const presents = leaderSum(state, side, 'presents');
+    const pl = presents > 0 ? state.teams[side][state.leader[side]] : null;
+    if (pl && isAlive(pl)) {
+      const cand = aliveIndexes(state, side).filter(i => state.teams[side][i].cd > 0);
+      if (cand.length) {
+        const k = cand.reduce((b, i) => (state.teams[side][i].cd > state.teams[side][b].cd ? i : b), cand[0]);
+        const u = state.teams[side][k];
+        u.cd = Math.max(0, u.cd - presents);
+        addLog(state, ctx, `［${unitChar(pl).leaderSkill.name}］${unitName(u)}の固有スキルの待ちが${presents}減った（あと${u.cd}）`, 'skill');
+      }
     }
     // リーダースキル smite（2026-12-04〜）：自分のターンの開始時、敵の生存前衛全員に「リーダーの攻撃力×value」のダメージ
     //   （属性倍率・結界は関係なし。これでは倒れない＝HP1で止まる。リーダーが戦闘不能なら起きない）
@@ -799,6 +812,9 @@
         addLog(state, ctx, `このターンの通常技の攻撃に+${eff.value}（攻撃0の技は除く）`, 'skill');
       } else if (eff.type === 'heal') {
         healFront(state, ctx, side, (eff.amount + leaderSum(state, side, 'skillHealBonus')) * unitHeal(user), skill.name);
+      } else if (eff.type === 'giftHeal') {
+        // 聖夜の贈り物（2026-12-06〜・サンタクロース専用）：後衛も含めた味方の生存キャラ全員を回復
+        healFront(state, ctx, side, (eff.amount + leaderSum(state, side, 'skillHealBonus')) * unitHeal(user), skill.name, true);
       } else if (eff.type === 'barrier') {
         const got = frontAlive(state, side).filter(i => !state.teams[side][i].barrier);
         got.forEach(i => { state.teams[side][i].barrier = true; ctx.events.push({ type: 'barrier', side, idx: i }); });

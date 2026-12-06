@@ -114,11 +114,13 @@
    *   startBarrier                                 戦闘開始時、味方前衛全員に結界
    *   regen            {value}                     自分のターンの開始時、味方の生存前衛全員をそれぞれ回復（回復疲労の影響を受ける）
    *   lowDice          {dice:[1,2], atk, heal}     出目が dice のどれかのとき、味方の通常技の攻撃に atk・回復に heal を加算（攻撃0・回復0の技は除く）
+   *   presents         {value}                     自分のターンの開始時、固有スキルの残り待ちがいちばん長い味方（生存）の待ちを value 減らす（サンタクロース専用・2026-12-06〜）
    *   thorns           {percent}                   棘：敵の通常技で味方の前衛がダメージを受けると、使った敵にその合計の percent% が返る（棘では倒れない。HP1で止まる。星4専用）
    * skill.effects の種類:
    *   atkMultiplier {value}          このターンの通常技の攻撃を value 倍
    *   atkBonus      {value}          このターンの通常技の攻撃に加算（攻撃0の技には加算しない）
    *   heal          {amount}         味方の生存前衛全員をそれぞれ回復
+   *   giftHeal      {amount}         後衛も含めた味方の生存キャラ全員をそれぞれ回復（サンタクロース専用・2026-12-06〜）
    *   barrier                        味方の生存前衛全員に結界（すでに持つキャラは変化なし）
    *   reroll                         確定した数字を振り直す
    *   damage        {amount, ignoreDefense}  敵の生存前衛全員にそれぞれ直接ダメージ（属性倍率なし）
@@ -2975,9 +2977,114 @@
         text: 'このターンの通常技の攻撃を1.5倍にする（敵前衛全員・回復は変わらない）。',
         effects: [{ type: 'atkMultiplier', value: 1.5 }]
       }
+    },
+    // ---- 自動追加 2026-12-06（第4弾「聖夜の星降り」・クリスマス。★は無作為 2 4 2 2 3。★4 は 1 日 1 体なので 2 つ目は★3。サンタは★4）----
+    {
+      id: 'santa', name: '聖夜のサンタクロース', glyph: '聖', maxHp: 176, element: 'fire', series: 4,
+      subTypes: ['聖人', '配達人'],
+      leaderSkill: { name: 'プレゼント袋', text: '自分のターンの開始時、固有スキルの残り待ちがいちばん長い味方（生存）の待ちを1減らす。', effects: [{ type: 'presents', value: 1 }] },
+      trait: { name: 'サンタの底力', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: 'プレゼント投げ', atk: 20, heal: 0 },
+        { name: '暖炉のぬくもり', atk: 0, heal: 26 },
+        { name: 'ソリの突進', atk: 25, heal: 0 },
+        { name: 'ホットココア', atk: 6, heal: 22 },
+        { name: '鈴の音の祝福', atk: 13, heal: 14 },
+        { name: '煙突くだり', atk: 12, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '聖夜の大行進', atk: 36, heal: 0 },
+        { name: '星降る夜の祝福', atk: 0, heal: 34 },
+        { name: 'トナカイ便', atk: 24, heal: 14 }
+      ],
+      skill: { name: '聖夜の贈り物', cd: 4, text: '味方全員（後衛も）を、それぞれ回復力×10回復する。', effects: [{ type: 'giftHeal', amount: 10 }] }
+    },
+    {
+      id: 'yukidaruma', name: '雪原の雪だるま', glyph: '雪', maxHp: 112, element: 'water', series: 4,
+      subTypes: ['精霊'],
+      leaderSkill: { name: '雪の日の遊び', text: '水脈属性の味方の通常技の攻撃の数字+3（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'water', value: 3 }] },
+      moves: [
+        { name: '雪玉ぶつけ', atk: 15, heal: 0 },
+        { name: 'ふわふわの雪', atk: 0, heal: 11 },
+        { name: '転がり体当たり', atk: 16, heal: 0 },
+        { name: 'バケツの帽子', atk: 3, heal: 7 },
+        { name: 'つららの鼻', atk: 14, heal: 0 },
+        { name: '雪化粧', atk: 0, heal: 9 },
+        { name: '大雪玉', atk: 24, heal: 0 },
+        { name: '銀世界のやすらぎ', atk: 0, heal: 20 },
+        { name: '雪合戦', atk: 13, heal: 10 }
+      ],
+      skill: { name: '吹雪の雪合戦', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
+    },
+    {
+      id: 'tonakai', name: '赤鼻のトナカイ', glyph: '角', maxHp: 148, element: 'nature', series: 4,
+      subTypes: ['獣', '配達人'],
+      leaderSkill: { name: '夜空のソリ道', text: '自然属性の味方の通常技の攻撃の数字+4（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'nature', value: 4 }] },
+      trait: { name: '一番乗りの赤鼻', text: '先手：自分の陣営の最初のターンだけ、通常技の攻撃が1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '角の突き上げ', atk: 23, heal: 0 },
+        { name: '雪原の草はみ', atk: 0, heal: 15 },
+        { name: '蹄の三連蹴り', atk: 18, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '赤鼻の灯り', atk: 7, heal: 9 },
+        { name: '夜空の駆け足', atk: 22, heal: 0 },
+        { name: '星明かりの休息', atk: 0, heal: 11 },
+        { name: 'ソリ引きの全力', atk: 33, heal: 0 },
+        { name: '森の聖夜', atk: 0, heal: 24 },
+        { name: '空飛ぶ跳躍', atk: 19, heal: 12 }
+      ],
+      skill: { name: '赤鼻の道しるべ', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×13のダメージ（属性倍率なし・結界は有効）。さらに、このターンの通常技の攻撃の数字に3を加える（攻撃0の技には加算しない）。', effects: [{ type: 'damage', amount: 13, ignoreDefense: false }, { type: 'atkBonus', value: 3 }] }
+    },
+    {
+      id: 'susukozo', name: '煙突の煤小僧', glyph: '煙', maxHp: 112, element: 'dark', series: 4,
+      subTypes: ['小鬼'],
+      leaderSkill: { name: 'いたずらの夜', text: '味方の固有スキルのダメージの数字+2（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 2 }] },
+      moves: [
+        { name: '煤まみれの拳', atk: 15, heal: 0 },
+        { name: '屋根の上で一休み', atk: 0, heal: 11 },
+        { name: '煤けむり', atk: 13, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: 'つまみ食いの菓子', atk: 3, heal: 7 },
+        { name: '煙突落とし', atk: 17, heal: 0 },
+        { name: '靴下にもぐる', atk: 0, heal: 9 },
+        { name: '黒い煙の渦', atk: 24, heal: 0 },
+        { name: '盗んだ暖炉', atk: 0, heal: 19 },
+        { name: '屋根伝いの悪ふざけ', atk: 14, heal: 9 }
+      ],
+      skill: { name: '煤だらけの夜', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
+    },
+    {
+      id: 'hiiragi', name: '柊飾りの小天使', glyph: '柊', maxHp: 110, element: 'holy', series: 4,
+      subTypes: ['天使'],
+      leaderSkill: { name: '柊のおまもり', text: '味方の固有スキルの回復の数字+3（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 3 }] },
+      moves: [
+        { name: '柊の葉の祝福', atk: 0, heal: 14 },
+        { name: '小さな光の矢', atk: 15, heal: 0 },
+        { name: '赤い実の弾', atk: 13, heal: 0 },
+        { name: 'リースの輪', atk: 4, heal: 8 },
+        { name: '天使のラッパ', atk: 18, heal: 0 },
+        { name: '聖夜の子守歌', atk: 0, heal: 10 },
+        { name: '降誕の光', atk: 24, heal: 0 },
+        { name: '柊の大祝福', atk: 0, heal: 21 },
+        { name: '天使の輪舞', atk: 12, heal: 11 }
+      ],
+      skill: { name: '柊の光', cd: 4, text: '味方前衛全員を、それぞれ回復力×15回復する。', effects: [{ type: 'heal', amount: 15 }] }
+    },
+    {
+      id: 'shokumori', name: '聖燭の灯り守', glyph: '灯', maxHp: 144, element: 'holy', series: 4,
+      subTypes: ['司祭', '守護者'],
+      leaderSkill: { name: '燭台の守り', text: '戦闘開始時、味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'startBarrier' }] },
+      trait: { name: '消えない灯', text: '毒に強い：毒にならない。', effects: [{ type: 'poisonResist' }] },
+      moves: [
+        { name: '燭台の一撃', atk: 22, heal: 0 },
+        { name: '灯りのぬくもり', atk: 0, heal: 15 },
+        { name: '聖火の矢', atk: 21, heal: 0 },
+        { name: '蝋の盾', atk: 0, heal: 9, fx: { type: 'guard' } },
+        { name: '炎のゆらめき', atk: 23, heal: 0 },
+        { name: '夜明かしの祈り', atk: 0, heal: 12 },
+        { name: '千の燭火', atk: 33, heal: 0 },
+        { name: '聖夜のミサ', atk: 0, heal: 25 },
+        { name: '灯火の舞', atk: 19, heal: 12 }
+      ],
+      skill: { name: '聖燭の祈り', cd: 4, text: '味方前衛全員を、それぞれ回復力×16回復する。さらに、このターンの通常技の攻撃の数字に3を加える（敵前衛全員・攻撃0の技には加算しない）。', effects: [{ type: 'heal', amount: 16 }, { type: 'atkBonus', value: 3 }] }
     }
   ];
-
 
   /* ---------- 経済（ガチャ・ログインボーナス・報酬） ---------- */
   const ECONOMY = {
@@ -3021,12 +3128,14 @@
   const SERIES = [
     { id: 1, name: '旅立ちの星泉', gacha: 'all' },
     { id: 2, name: '魂と毒の宴', gacha: 's2', limit: 40 },  // 2026-11-23 に「暁の新星」から改名（利用者の希望）。2026-11-27 に 40 体そろった
-    { id: 3, name: '月下の百鬼夜行', gacha: 's3', limit: 40 }  // 2026-11-28〜
+    { id: 3, name: '月下の百鬼夜行', gacha: 's3', limit: 40 },
+    { id: 4, name: '聖夜の星降り', gacha: 's4', limit: 40 }   // クリスマスの弾（2026-12-06〜・12-25 まで毎晩 6 体）  // 2026-11-28〜
   ];
   const GACHAS = [
     { id: 'all', series: 1, name: '旅立ちの星泉ガチャ', text: '第1弾のキャラが同じ確率で出ます。' },
     { id: 's2', series: 2, name: '魂と毒の宴ガチャ', feature: ['tamakui', 'dokujahime'], art: 's2', text: '第2弾のキャラだけが出ます（その中では全員同じ確率）。主役は★4の虚ろの魂喰らいと腐れ沼の毒蛇姫。'},
-    { id: 's3', series: 3, name: '月下の百鬼夜行ガチャ', text: '第3弾のキャラだけが出ます（その中では全員同じ確率）。月夜に集う妖怪たちの弾です。' }
+    { id: 's3', series: 3, name: '月下の百鬼夜行ガチャ', text: '第3弾のキャラだけが出ます（その中では全員同じ確率）。月夜に集う妖怪たちの弾です。' },
+    { id: 's4', series: 4, name: '聖夜の星降りガチャ', feature: ['santa'], text: '第4弾（クリスマスの弾）のキャラだけが出ます（その中では全員同じ確率）。主役は★4のサンタクロース。' }
   ].concat(Object.keys(ELEMENTS).map(el => ({
     id: el, element: el, name: ELEMENTS[el].name + 'ガチャ', text: `${ELEMENTS[el].name}属性のキャラだけが出ます（すべての弾から。その中では全員同じ確率）。`
   })));
