@@ -1150,3 +1150,52 @@ test('瑞光の麒麟（リーダー）：自分のターンの始めに敵前�
   assert.equal(s.teams.player[2].hp, 1, 'これでは倒れない');
   assert.equal(s.teams.player[3].hp, s.teams.player[3].maxHp, '後衛には当たらない');
 });
+
+// 星4「黒森のクランプス」（2026-12-07）：敵の固有スキルの待ちを増やすスキル（shackle）と、敵が固有スキルを使うと打つリーダー（punish）
+test('黒森のクランプス：星4で、初期構成が技力の上限内', () => {
+  assert.equal(E.starsOf('krampus'), 4);
+  assert.equal(E.loadoutError('krampus', E.defaultLoadout('krampus')), null);
+});
+test('黒森のクランプス：スキルは敵前衛全員にダメージ＋敵全員（後衛も）の固有スキルの待ち+1（最大まで）', () => {
+  const s = star4Battle(['krampus', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+  s.teams.cpu[1].cd = 0;
+  s.teams.cpu[4].cd = 1;
+  s.teams.cpu[5].cd = 4; // 燎原の剣士の固有スキルの待ちの最大は4
+  assert.ok(E.roll(s, 'player', fixed(3)).ok);
+  const pv = E.previewSkill(s, 'player', 0);
+  assert.equal(pv[0].type, 'damage');
+  assert.equal(pv[1].type, 'shackle');
+  const hp = s.teams.cpu.map(x => x.hp);
+  assert.ok(E.useSkill(s, 'player', 0, null).ok);
+  pv[0].targets.forEach(t => assert.equal(s.teams.cpu[t.idx].hp, Math.max(0, hp[t.idx] - t.damage), '予測と同じ'));
+  assert.equal(s.teams.cpu[1].cd, 1);
+  assert.equal(s.teams.cpu[4].cd, 2, '後衛も増える');
+  assert.equal(s.teams.cpu[5].cd, 4, '最大より増えない');
+  pv[1].targets.forEach(t => assert.equal(s.teams.cpu[t.idx].cd, t.after, '予測と同じ'));
+});
+test('黒森のクランプス（リーダー）：敵が固有スキルを使うたび、使った敵に攻撃力×5（倒れない）', () => {
+  const s = oldScale(E.createBattle(['kohaku', 'gessen', 'gyakufu', 'yoiyami', 'ryogen', 'mukai'], ['krampus', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen']));
+  assert.ok(E.chooseFormation(s, 'player', [0, 1, 2], null).ok);
+  assert.ok(E.chooseFormation(s, 'cpu', [0, 1, 2], 0).ok);
+  assert.ok(E.rollInitiative(s, playerFirst()).ok);
+  const amount = 5 * E.unitAtk(s.teams.cpu[0]);
+  const s2 = oldScale(E.createBattle(['kohaku', 'gessen', 'gyakufu', 'yoiyami', 'ryogen', 'mukai'], ['krampus', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen']));
+  assert.ok(E.chooseFormation(s2, 'player', [0, 1, 2], null).ok);
+  assert.ok(E.chooseFormation(s2, 'cpu', [0, 1, 2], 0).ok);
+  assert.ok(E.rollInitiative(s2, playerFirst()).ok);
+  assert.ok(E.roll(s2, 'player', fixed(3)).ok);
+  assert.ok(E.useSkill(s2, 'player', 0, null).ok);   // 琥珀の結界（回復しない）
+  assert.equal(s2.teams.player[0].hp, s2.teams.player[0].maxHp - amount);
+  const s3 = oldScale(E.createBattle(['kohaku', 'gessen', 'gyakufu', 'yoiyami', 'ryogen', 'mukai'], ['krampus', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen']));
+  assert.ok(E.chooseFormation(s3, 'player', [0, 1, 2], null).ok);
+  assert.ok(E.chooseFormation(s3, 'cpu', [0, 1, 2], 0).ok);
+  assert.ok(E.rollInitiative(s3, playerFirst()).ok);
+  s3.teams.player[0].hp = 2;
+  assert.ok(E.roll(s3, 'player', fixed(3)).ok);
+  assert.ok(E.useSkill(s3, 'player', 0, null).ok);
+  assert.equal(s3.teams.player[0].hp, 1, 'これでは倒れない');
+  const s4 = star4Battle(['kohaku', 'gessen', 'gyakufu', 'yoiyami', 'ryogen', 'krampus'], null);
+  assert.ok(E.roll(s4, 'player', fixed(3)).ok);
+  assert.ok(E.useSkill(s4, 'player', 0, null).ok);
+  assert.equal(s4.teams.player[0].hp, s4.teams.player[0].maxHp, '相手のリーダーでなければ起きない');
+});

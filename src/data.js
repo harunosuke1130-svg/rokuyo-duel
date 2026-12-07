@@ -115,12 +115,14 @@
    *   regen            {value}                     自分のターンの開始時、味方の生存前衛全員をそれぞれ回復（回復疲労の影響を受ける）
    *   lowDice          {dice:[1,2], atk, heal}     出目が dice のどれかのとき、味方の通常技の攻撃に atk・回復に heal を加算（攻撃0・回復0の技は除く）
    *   presents         {value}                     自分のターンの開始時、固有スキルの残り待ちがいちばん長い味方（生存）の待ちを value 減らす（サンタクロース専用・2026-12-06〜）
+   *   punish           {value}                     お仕置き：敵が固有スキルを使うたび、使った敵に「リーダーの攻撃力×value」のダメージ（これでは倒れない。HP1で止まる。クランプス専用・2026-12-07〜）
    *   thorns           {percent}                   棘：敵の通常技で味方の前衛がダメージを受けると、使った敵にその合計の percent% が返る（棘では倒れない。HP1で止まる。星4専用）
    * skill.effects の種類:
    *   atkMultiplier {value}          このターンの通常技の攻撃を value 倍
    *   atkBonus      {value}          このターンの通常技の攻撃に加算（攻撃0の技には加算しない）
    *   heal          {amount}         味方の生存前衛全員をそれぞれ回復
    *   giftHeal      {amount}         後衛も含めた味方の生存キャラ全員をそれぞれ回復（サンタクロース専用・2026-12-06〜）
+   *   shackle       {value}          敵の生存キャラ全員（後衛も）の固有スキルの待ちを value 増やす（各自の待ちの最大まで。クランプス専用・2026-12-07〜）
    *   barrier                        味方の生存前衛全員に結界（すでに持つキャラは変化なし）
    *   reroll                         確定した数字を振り直す
    *   damage        {amount, ignoreDefense}  敵の生存前衛全員にそれぞれ直接ダメージ（属性倍率なし）
@@ -3083,6 +3085,110 @@
         { name: '灯火の舞', atk: 19, heal: 12 }
       ],
       skill: { name: '聖燭の祈り', cd: 4, text: '味方前衛全員を、それぞれ回復力×16回復する。さらに、このターンの通常技の攻撃の数字に3を加える（敵前衛全員・攻撃0の技には加算しない）。', effects: [{ type: 'heal', amount: 16 }, { type: 'atkBonus', value: 3 }] }
+    },
+    // ---- 自動追加 2026-12-07（第4弾「聖夜の星降り」2日目。★は無作為 2 4 2 2 1 2）----
+    {
+      id: 'mominoki', name: '聖樹のもみの木', glyph: '樅', maxHp: 108, element: 'nature', series: 4,
+      subTypes: ['樹精'],
+      leaderSkill: { name: '常緑の森', text: '味方全員の最大HPと初期HPを6%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 6 }] },
+      moves: [
+        { name: 'もみの葉の針', atk: 14, heal: 0 },
+        { name: '樹液のしずく', atk: 0, heal: 10 },
+        { name: '飾り玉落とし', atk: 15, heal: 0 },
+        { name: '松かさつぶて', atk: 12, heal: 0 },
+        { name: '常緑の息吹', atk: 2, heal: 8 },
+        { name: '大枝ゆらし', atk: 13, heal: 0 },
+        { name: '頂の星飾り', atk: 23, heal: 0 },
+        { name: '聖樹の祈り', atk: 0, heal: 19 },
+        { name: '雪積もる大枝', atk: 12, heal: 10 }
+      ],
+      skill: { name: '聖樹の灯', cd: 4, text: '味方前衛全員を、それぞれ回復力×14回復する。', effects: [{ type: 'heal', amount: 14 }] }
+    },
+    {
+      id: 'krampus', name: '黒森のクランプス', glyph: '鞭', maxHp: 176, element: 'dark', series: 4,
+      subTypes: ['魔物', '山羊'],
+      leaderSkill: { name: '鞭のお仕置き', text: '敵が固有スキルを使うたび、使った敵にリーダーの攻撃力×5のダメージ（これでは倒れない＝HP1で止まる。リーダーが戦闘不能なら起きない）。', effects: [{ type: 'punish', value: 5 }] },
+      trait: { name: '逃がさない鎖', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '白樺の鞭打ち', atk: 22, heal: 0 },
+        { name: '暗い森の休息', atk: 0, heal: 20 },
+        { name: '鎖の締めつけ', atk: 16, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: '山羊角の突進', atk: 24, heal: 0 },
+        { name: '黒い鈴の響き', atk: 8, heal: 14 },
+        { name: '悪い子の名簿', atk: 10, heal: 8 },
+        { name: '冬至の大鎖', atk: 34, heal: 0 },
+        { name: '闇夜の焚き火', atk: 0, heal: 30 },
+        { name: '袋詰めの罰', atk: 22, heal: 14 }
+      ],
+      skill: { name: '悪い子の鎖', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×10のダメージ（属性倍率なし・結界は有効）。さらに、敵全員（後衛も）の固有スキルの待ちを1増やす（各自の待ちの最大まで）。', effects: [{ type: 'damage', amount: 10, ignoreDefense: false }, { type: 'shackle', value: 1 }] }
+    },
+    {
+      id: 'gingerman', name: '焼き窯の菓子人形', glyph: '菓', maxHp: 106, element: 'fire', series: 4,
+      subTypes: ['菓子', '人形'],
+      leaderSkill: { name: '甘い香り', text: '味方全員の通常技の回復の数字+2（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 2 }] },
+      moves: [
+        { name: '生姜の拳', atk: 16, heal: 0 },
+        { name: '砂糖がけの守り', atk: 0, heal: 9 },
+        { name: 'アイシングの矢', atk: 15, heal: 0 },
+        { name: 'かじられ逃げ', atk: 3, heal: 6 },
+        { name: '焼きたて体当たり', atk: 17, heal: 0 },
+        { name: '粉砂糖の舞', atk: 0, heal: 7 },
+        { name: '焦げ目の大跳躍', atk: 25, heal: 0 },
+        { name: 'ひと休みの紅茶', atk: 0, heal: 18 },
+        { name: 'お菓子の家の宴', atk: 14, heal: 9 }
+      ],
+      skill: { name: '焼き窯の熱気', cd: 4, text: 'このターンの通常技の攻撃の数字に5を加える（敵前衛全員・攻撃0の技には加算しない）。', effects: [{ type: 'atkBonus', value: 5 }] }
+    },
+    {
+      id: 'tsurara', name: '軒下のつらら娘', glyph: '垂', maxHp: 110, element: 'water', series: 4,
+      subTypes: ['雪の精'],
+      leaderSkill: { name: '凍てつく軒先', text: '味方全員の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'all', value: 2 }] },
+      moves: [
+        { name: 'つらら突き', atk: 15, heal: 0 },
+        { name: '雪どけ水', atk: 0, heal: 11 },
+        { name: '凍える吐息', atk: 12, heal: 0 },
+        { name: '霜の指先', atk: 13, heal: 0 },
+        { name: '冬の朝露', atk: 2, heal: 7 },
+        { name: '軒下のまどろみ', atk: 0, heal: 8 },
+        { name: '大つららの槍', atk: 23, heal: 0 },
+        { name: '春待ちの癒し', atk: 0, heal: 20 },
+        { name: '霜柱の舞', atk: 12, heal: 10 }
+      ],
+      skill: { name: 'つららの雨', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
+    },
+    {
+      id: 'kageboshi', name: '冬至の影法師', glyph: '冬', maxHp: 92, element: 'dark', series: 4,
+      subTypes: ['影'],
+      leaderSkill: { name: '長い夜の行列', text: '呪闇属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'dark', value: 2 }] },
+      moves: [
+        { name: '影の鉤爪', atk: 12, heal: 0 },
+        { name: '長い夜のまどろみ', atk: 0, heal: 7 },
+        { name: '冷たい影ふみ', atk: 11, heal: 0 },
+        { name: '灯り消し', atk: 9, heal: 0 },
+        { name: '暗がりの隠れ家', atk: 0, heal: 6 },
+        { name: '影ぬい', atk: 10, heal: 0 },
+        { name: '冬至の大影', atk: 20, heal: 0 },
+        { name: '夜明け待ち', atk: 0, heal: 16 },
+        { name: '影の輪舞', atk: 10, heal: 8 }
+      ],
+      skill: { name: '一番長い夜', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 9, ignoreDefense: false }] }
+    },
+    {
+      id: 'komadori', name: '宿り木の駒鳥', glyph: '駒', maxHp: 104, element: 'nature', series: 4,
+      subTypes: ['鳥'],
+      leaderSkill: { name: '宿り木の下で', text: '味方の固有スキルの回復の数字+2（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 2 }] },
+      moves: [
+        { name: '赤い胸の体当たり', atk: 14, heal: 0 },
+        { name: '宿り木のさえずり', atk: 0, heal: 10 },
+        { name: '小枝つつき', atk: 13, heal: 0 },
+        { name: '冬の実ついばみ', atk: 3, heal: 8 },
+        { name: '羽ばたき突風', atk: 15, heal: 0 },
+        { name: '巣ごもり', atk: 0, heal: 9 },
+        { name: '宿り木の大旋回', atk: 22, heal: 0 },
+        { name: '春告げの歌', atk: 0, heal: 20 },
+        { name: '雪原の滑空', atk: 13, heal: 10 }
+      ],
+      skill: { name: '幸運の赤い羽根', cd: 3, text: '確定した数字を1回振り直す（自分の出目のみ。同じ数字が出ることもある）。', effects: [{ type: 'reroll' }] }
     }
   ];
 

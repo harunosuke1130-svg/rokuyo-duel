@@ -942,6 +942,16 @@
         });
         addLog(state, ctx, `［${skill.name}・数字${amt}］${team(state, targetSide)}前衛全員にダメージ：${parts.join('、') || '対象なし'}`, 'damage');
         damaged = true;
+      } else if (eff.type === 'shackle') {
+        // 悪い子の鎖（2026-12-07〜・クランプス専用）：敵の生存キャラ全員（後衛も）の固有スキルの待ちを value 増やす（各自の固有スキルの待ちの最大まで）
+        const parts = aliveIndexes(state, targetSide).map(i => {
+          const t = state.teams[targetSide][i];
+          const max = unitChar(t).skill ? unitChar(t).skill.cd : 0;
+          const before = t.cd || 0;
+          t.cd = Math.min(max, before + eff.value);
+          return t.cd > before ? `${unitName(t)}（あと${t.cd}）` : '';
+        }).filter(Boolean);
+        addLog(state, ctx, `［${skill.name}・鎖］${parts.length ? `${team(state, targetSide)}の固有スキルの待ちが${eff.value}増えた：${parts.join('、')}` : '待ちを増やせる敵はいなかった'}`, 'skill');
       } else if (eff.type === 'damage') {
         const targets = frontAlive(state, targetSide); // 処理開始時の敵前衛だけが対象
         const parts = targets.map(i => {
@@ -953,6 +963,16 @@
         addLog(state, ctx, `［${skill.name}${eff.ignoreDefense ? '・防御無視' : ''}］${team(state, targetSide)}前衛全員にダメージ：${parts.join('、')}`, 'damage');
         damaged = true;
       }
+    }
+    // リーダースキル punish（2026-12-07〜・クランプス専用）：敵が固有スキルを使うたび、使った敵に「リーダーの攻撃力×value」のダメージ
+    //   （属性倍率・結界は関係なし。これでは倒れない＝HP1で止まる。リーダーが戦闘不能なら起きない）
+    const punish = leaderSum(state, targetSide, 'punish');
+    const pu = punish > 0 && state.phase !== 'over' ? state.teams[targetSide][state.leader[targetSide]] : null;
+    if (pu && isAlive(pu) && user.hp > 1) {
+      const dmg = Math.max(0, Math.min(punish * unitAtk(pu), user.hp - 1));
+      user.hp -= dmg;
+      if (dmg > 0) ctx.events.push({ type: 'damage', side, idx: userIdx, amount: dmg, punish: true });
+      addLog(state, ctx, `［${unitChar(pu).leaderSkill.name}］${team(state, side)}の${unitName(user)}にお仕置き：${dmg}ダメージ（HP ${user.hp}/${user.maxHp}）`, 'damage');
     }
     if (damaged) afterAttack(state, ctx, side, 'action');
     return done(state, ctx);
@@ -1171,6 +1191,10 @@
       if (e.type === 'poison') {
         return { type: 'poison', amount: poisonAmount(state, side, e.value, unit), turns: e.turns,
           targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; return { idx: i, name: unitName(t), resist: !!traitOf(t, 'poisonResist') }; }) };
+      }
+      if (e.type === 'shackle') {
+        return { type: 'shackle', value: e.value,
+          targets: aliveIndexes(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const max = unitChar(t).skill ? unitChar(t).skill.cd : 0; return { idx: i, name: unitName(t), cd: t.cd || 0, after: Math.min(max, (t.cd || 0) + e.value) }; }) };
       }
       if (e.type === 'barrier') {
         return { type: 'barrier', targets: frontAlive(state, side).map(i => ({ idx: i, name: unitName(state.teams[side][i]), already: !!state.teams[side][i].barrier })) };

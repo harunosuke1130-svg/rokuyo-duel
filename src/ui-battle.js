@@ -1023,6 +1023,11 @@
       cardFx(card, 'poison');
       flash(card, ev.side === bt.me ? 'hit-down' : 'hit-up');
       floatAt(card, '毒 -' + ev.amount, 'poison', 0);
+    } else if (ev.type === 'damage' && ev.punish) {
+      // リーダースキル punish（敵が固有スキルを使った）：鞭のお仕置き
+      cardFx(card, 'hit');
+      flash(card, ev.side === bt.me ? 'hit-down' : 'hit-up');
+      floatAt(card, 'お仕置き -' + ev.amount, 'dmg', 0);
     } else if (ev.type === 'damage' && ev.smite) {
       // リーダースキル smite（ターンの始め）：瑞光が降りそそぐ
       cardFx(card, 'hit');
@@ -1118,7 +1123,7 @@
     events.forEach(ev => {
       if (ev.type !== 'damage' && ev.type !== 'heal' && ev.type !== 'barrier') return;
       const last = groups[groups.length - 1];
-      const sub = ev.poison ? 'poison' : ev.smite ? 'smite' : ev.drain ? 'drain' : ev.thorns ? 'thorns' : ev.radiance ? 'radiance' : '';
+      const sub = ev.poison ? 'poison' : ev.smite ? 'smite' : ev.punish ? 'punish' : ev.drain ? 'drain' : ev.thorns ? 'thorns' : ev.radiance ? 'radiance' : '';
       if (last && last.type === ev.type && last.side === ev.side && last.sub === sub) last.list.push(ev);
       else groups.push({ type: ev.type, side: ev.side, sub, list: [ev] });
     });
@@ -1141,7 +1146,7 @@
       const tTrail = quick ? 0 : 300, gap = quick ? 0 : 220;
       let t = 0;
       const used = new Set();
-      const takeGroup = type => { const g = groups.find(x => x.type === type && !used.has(x)); if (g) used.add(g); return g; };
+      const takeGroup = type => { const g = groups.find(x => x.type === type && x.sub !== 'punish' && !used.has(x)); if (g) used.add(g); return g; };
       let boosted = false;
       holdBoostedMoves();
       effects.forEach(eff => {
@@ -1452,6 +1457,7 @@
       if (p.type === 'poison') return `<div class="pv-line"><span class="pv-range dmg">敵前衛全員</span><span class="pv-base">毒（ターンの始めに${p.amount}ダメージ×${p.turns}回・毒では倒れない）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} ${t.resist ? '（毒に強い）' : '<b>毒</b>'}</span>`).join('')}</div>`;
       if (p.type === 'curse') return `<div class="pv-line"><span class="pv-range dmg">敵前衛全員</span><span class="pv-base">攻撃力と回復力を${p.percent}%下げる（${p.turns}ターン）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} <b>弱体</b></span>`).join('')}</div>`;
       if (p.type === 'cleanse') return `<div class="pv-line"><span class="pv-range heal">味方前衛全員</span><span class="pv-base">毒・攻撃力ダウン・回復力ダウンを消す</span></div><div class="chips">${p.targets.map(t => `<span class="chip heal">${esc(t.name)} ${t.poison || t.weak ? `<b>${[t.poison ? '毒' : '', t.weak ? '弱体' : ''].filter(Boolean).join('・')}を消す</b>` : '（なし）'}</span>`).join('')}</div>`;
+      if (p.type === 'shackle') return `<div class="pv-line"><span class="pv-range dmg">敵全員（後衛も）</span><span class="pv-base">固有スキルの待ちを${p.value}増やす（各自の最大まで）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} ${t.after > t.cd ? `<b>待ち${t.cd}→${t.after}</b>` : '（最大）'}</span>`).join('')}</div>`;
       if (p.type === 'reroll') return `<div class="pv-line"><span class="pv-range">出目</span>${s.dice || '？'} を振り直す（同じ数字の可能性あり）</div>`;
       if (p.type === 'chooseDice') return `<div class="pv-line"><span class="pv-range">出目</span>${s.dice || '？'} → 下で選んだ数字</div>`;
       return '';
@@ -1459,7 +1465,7 @@
   }
   // 対象範囲を短く
   function skillRange(ch) {
-    const t = ch.skill.effects.map(e => ({ damage: '敵前衛全員', heal: '味方前衛全員', barrier: '味方前衛全員', atkMultiplier: 'このターンの通常技', atkBonus: 'このターンの通常技', reroll: '出目', chooseDice: '出目', fatigueReset: '味方の回復疲労', poison: '敵前衛全員', siphon: '敵前衛全員・味方前衛全員', venomBurst: '毒の敵前衛', cleanse: '味方前衛全員', curse: '敵前衛全員', engulf: 'HPがいちばん少ない敵前衛1体', rampage: '敵前衛全員', auspice: '敵前衛全員' }[e.type]) || '');
+    const t = ch.skill.effects.map(e => ({ damage: '敵前衛全員', heal: '味方前衛全員', barrier: '味方前衛全員', atkMultiplier: 'このターンの通常技', atkBonus: 'このターンの通常技', reroll: '出目', chooseDice: '出目', fatigueReset: '味方の回復疲労', poison: '敵前衛全員', siphon: '敵前衛全員・味方前衛全員', venomBurst: '毒の敵前衛', cleanse: '味方前衛全員', curse: '敵前衛全員', engulf: 'HPがいちばん少ない敵前衛1体', rampage: '敵前衛全員', auspice: '敵前衛全員', shackle: '敵全員の固有スキル' }[e.type]) || '');
     return t.filter((x, i) => x && t.indexOf(x) === i).join('・');
   }
 
@@ -1488,7 +1494,8 @@
     curse: { icon: '☾', when: '敵のターン2回ぶん' },
     engulf: { icon: '✦', when: 'すぐ（1体にダメージ）' },
     rampage: { icon: '✦', when: 'すぐ（その場でダメージ）' },
-    auspice: { icon: '✦', when: 'すぐ（その場でダメージ）' }
+    auspice: { icon: '✦', when: 'すぐ（その場でダメージ）' },
+    shackle: { icon: '✦', when: 'すぐ（敵の固有スキルの待ち）' }
   };
   function skillHeadline(side, idx) {
     const s = bt.state;
@@ -1511,6 +1518,7 @@
       else if (p.type === 'poison') { big = `毒 ${p.amount}×${p.turns}`; sub = '敵前衛全員・ターンの始めにダメージ（毒では倒れない）'; }
       else if (p.type === 'curse') { big = `弱体 -${p.percent}%`; sub = `敵前衛全員の攻撃力と回復力を下げる（${p.turns}ターン）`; }
       else if (p.type === 'cleanse') { const n = p.targets.filter(t => t.poison || t.weak).length; big = '浄化'; sub = n ? `味方前衛${n}体の毒・弱体を消す` : '味方前衛全員の毒・弱体を消す（今はなし）'; }
+      else if (p.type === 'shackle') { big = `待ち +${p.value}`; sub = '敵全員（後衛も）の固有スキルの待ちを増やす（各自の最大まで）'; }
       else if (p.type === 'fatigueReset') { big = '疲労回復'; sub = p.used ? 'この戦闘ではもう使えない（1戦に1回）' : p.notYet ? 'まだ疲労なし（使わずに取っておく）' : `回復${p.percent}% → ${p.after}%`; }
       return { type: p.type, big, sub, icon: (SKILL_KIND[p.type] || {}).icon || '✦', when: (SKILL_KIND[p.type] || {}).when || '' };
     });
