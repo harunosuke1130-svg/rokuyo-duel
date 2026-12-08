@@ -3189,6 +3189,114 @@
         { name: '雪原の滑空', atk: 13, heal: 10 }
       ],
       skill: { name: '幸運の赤い羽根', cd: 3, text: '確定した数字を1回振り直す（自分の出目のみ。同じ数字が出ることもある）。', effects: [{ type: 'reroll' }] }
+    },
+    // ---- 自動追加 2026-12-08（第4弾「聖夜の星降り」3日目。★は無作為 3 3 2 3 3 3）----
+    {
+      id: 'carolist', name: '鈴鳴らしの聖歌隊', glyph: '鈴', maxHp: 140, element: 'holy', series: 4,
+      subTypes: ['歌い手', '司祭'],
+      leaderSkill: { name: '天上の聖歌', text: '味方の固有スキルの回復の数字+2（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 2 }] },
+      trait: { name: '最後の一音', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '鈴の音つぶて', atk: 20, heal: 0 },
+        { name: '聖歌のひと節', atk: 0, heal: 14 },
+        { name: 'ハレルヤの響き', atk: 17, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: '和音の守り', atk: 0, heal: 9, fx: { type: 'guard' } },
+        { name: '鐘打ちの杖', atk: 21, heal: 0 },
+        { name: '讃美のささやき', atk: 0, heal: 12 },
+        { name: '天使の大合唱', atk: 32, heal: 0 },
+        { name: '星降る子守歌', atk: 0, heal: 24 },
+        { name: '降誕の鐘', atk: 18, heal: 12 }
+      ],
+      skill: { name: '大鐘の祝福', cd: 4, text: '味方前衛全員を、それぞれ回復力×12回復し、味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'heal', amount: 12 }, { type: 'barrier' }] }
+    },
+    {
+      id: 'magus', name: '星導きの東方博士', glyph: '博', maxHp: 146, element: 'holy', series: 4,
+      subTypes: ['賢者', '旅人'],
+      leaderSkill: { name: '博士の星図', text: '聖光属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'holy', value: 2 }] },
+      trait: { name: '星の追跡', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '星読みの杖', atk: 23, heal: 0 },
+        { name: '乳香の煙', atk: 0, heal: 13 },
+        { name: '黄金の献げ物', atk: 24, heal: 0 },
+        { name: 'らくだの突進', atk: 19, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '没薬の香', atk: 0, heal: 11 },
+        { name: '砂越えの星図', atk: 22, heal: 0 },
+        { name: '東方の明星', atk: 34, heal: 0 },
+        { name: '三つの贈り物', atk: 14, heal: 14 },
+        { name: '導きの光', atk: 0, heal: 24 }
+      ],
+      skill: { name: '明星の導き', cd: 3, text: '確定した数字を1回振り直す（自分の出目のみ。同じ数字が出ることもある）。', effects: [{ type: 'reroll' }] }
+    },
+    {
+      id: 'shirofukuro', name: '雪夜のしろふくろう', glyph: '梟', maxHp: 110, element: 'water', series: 4,
+      subTypes: ['鳥'],
+      leaderSkill: { name: '冬毛のふくらみ', text: '味方全員の最大HPと初期HPを4%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 4 }] },
+      moves: [
+        { name: 'くちばしつつき', atk: 13, heal: 0 },
+        { name: '羽毛のぬくもり', atk: 0, heal: 10 },
+        { name: '粉雪はばたき', atk: 14, heal: 0 },
+        { name: '夜鳴きの声', atk: 11, heal: 0 },
+        { name: '月夜の羽休め', atk: 2, heal: 7 },
+        { name: '音なき急降下', atk: 15, heal: 0 },
+        { name: '吹雪の急襲', atk: 22, heal: 0 },
+        { name: '雪の綿毛', atk: 0, heal: 17 },
+        { name: '白銀の翼', atk: 12, heal: 9 }
+      ],
+      skill: { name: '雪夜の見張り', cd: 4, text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'barrier' }] }
+    },
+    {
+      id: 'danrotokage', name: '暖炉の火蜥蜴', glyph: '炉', maxHp: 142, element: 'fire', series: 4,
+      subTypes: ['精霊', '蜥蜴'],
+      leaderSkill: { name: '炉端の団欒', text: '猛火属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'fire', value: 2 }] },
+      trait: { name: '点火の一閃', text: '先手：戦闘で自分の陣営の最初のターンだけ、通常技の攻撃1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '薪くべの尾', atk: 22, heal: 0 },
+        { name: '炉火のぬくもり', atk: 0, heal: 13 },
+        { name: '爆ぜる火の粉', atk: 20, heal: 0 },
+        { name: '熾火の吐息', atk: 19, heal: 0, fx: { type: 'poison', value: 3, turns: 3 } },
+        { name: '煤払いの爪', atk: 23, heal: 0 },
+        { name: '炉端のまどろみ', atk: 0, heal: 10 },
+        { name: '大暖炉の炎', atk: 35, heal: 0 },
+        { name: '焼き林檎のおすそ分け', atk: 0, heal: 22 },
+        { name: '炎の団欒', atk: 16, heal: 12 }
+      ],
+      skill: { name: '薪の大燃焼', cd: 4, text: 'このターンの通常技の攻撃の数字に5を加える（敵前衛全員・攻撃0の技には加算しない）。', effects: [{ type: 'atkBonus', value: 5 }] }
+    },
+    {
+      id: 'ruprecht', name: '灰袋のルプレヒト', glyph: '袋', maxHp: 138, element: 'dark', series: 4,
+      subTypes: ['従者', '魔物'],
+      leaderSkill: { name: '従者の務め', text: '味方の固有スキルのダメージの数字+2（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 2 }] },
+      trait: { name: 'しぶとい従者', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '灰袋の殴打', atk: 24, heal: 0 },
+        { name: '黒衣の休息', atk: 0, heal: 11 },
+        { name: '柳枝の鞭', atk: 22, heal: 0 },
+        { name: '悪い子の帳面', atk: 17, heal: 0, fx: { type: 'weaken', stat: 'heal', percent: 25, turns: 2 } },
+        { name: '石炭投げ', atk: 23, heal: 0 },
+        { name: '夜道の忍び足', atk: 2, heal: 10 },
+        { name: '灰の大袋', atk: 34, heal: 0 },
+        { name: '黒パンのかけら', atk: 0, heal: 21 },
+        { name: '冬夜の巡回', atk: 17, heal: 11 }
+      ],
+      skill: { name: '灰かぶせ', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×13のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 13, ignoreDefense: false }] }
+    },
+    {
+      id: 'poinsettia', name: '紅星のポインセチア', glyph: '苞', maxHp: 150, element: 'nature', series: 4,
+      subTypes: ['花精'],
+      leaderSkill: { name: '冬咲きの花壇', text: '味方全員の通常技の回復の数字+1（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 1 }] },
+      trait: { name: '毒草の血筋', text: '毒に強い：毒にならない。', effects: [{ type: 'poisonResist' }] },
+      moves: [
+        { name: '紅い苞の刃', atk: 20, heal: 0 },
+        { name: '花蜜のしずく', atk: 0, heal: 14 },
+        { name: '星形の花吹雪', atk: 18, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: 'つる絡め', atk: 21, heal: 0 },
+        { name: '温室のぬくもり', atk: 0, heal: 12 },
+        { name: '紅の花弾', atk: 22, heal: 0 },
+        { name: '聖夜の大輪', atk: 33, heal: 0 },
+        { name: '祝福の花冠', atk: 0, heal: 24 },
+        { name: '紅白の花束', atk: 15, heal: 13 }
+      ],
+      skill: { name: '花園の癒し', cd: 4, text: '味方前衛全員を、それぞれ回復力×15回復する。', effects: [{ type: 'heal', amount: 15 }] }
     }
   ];
 
