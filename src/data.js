@@ -3297,6 +3297,112 @@
         { name: '紅白の花束', atk: 15, heal: 13 }
       ],
       skill: { name: '花園の癒し', cd: 4, text: '味方前衛全員を、それぞれ回復力×15回復する。', effects: [{ type: 'heal', amount: 15 }] }
+    },
+    // ---- 自動追加 2026-12-09（第4弾「聖夜の星降り」4日目。★は無作為 3 1 3 2 2 3）----
+    {
+      id: 'hyosaikushi', name: '樹氷の氷細工師', glyph: '晶', maxHp: 146, element: 'water', series: 4,
+      subTypes: ['職人', '精霊'],
+      leaderSkill: { name: '氷彫りの守り', text: '戦闘開始時、味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'startBarrier' }] },
+      trait: { name: '凍てつく先手', text: '先手：戦闘で自分の陣営の最初のターンだけ、通常技の攻撃1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '氷のみ打ち', atk: 21, heal: 0 },
+        { name: '霜花のしずく', atk: 0, heal: 13 },
+        { name: '氷片の連打', atk: 17, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '樹氷の槍', atk: 22, heal: 0 },
+        { name: '冬灯りの氷室', atk: 0, heal: 12 },
+        { name: '削り氷の刃', atk: 20, heal: 0 },
+        { name: '氷の大聖堂', atk: 33, heal: 0 },
+        { name: '雪解けの泉', atk: 0, heal: 24 },
+        { name: '氷細工の星', atk: 15, heal: 13 }
+      ],
+      skill: { name: '氷像の守護', cd: 4, text: '味方前衛全員を、それぞれ回復力×10回復し、味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'heal', amount: 10 }, { type: 'barrier' }] }
+    },
+    {
+      id: 'cocoabo', name: '湯けむりのココア坊', glyph: '湯', maxHp: 94, element: 'fire', series: 4,
+      subTypes: ['妖精'],
+      leaderSkill: { name: 'ほかほかの湯気', text: '味方全員の通常技の回復の数字+1（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 1 }] },
+      moves: [
+        { name: '熱々マグの一撃', atk: 12, heal: 0 },
+        { name: '湯気のぬくもり', atk: 0, heal: 7 },
+        { name: 'マシュマロ投げ', atk: 11, heal: 0 },
+        { name: '湯気ふきかけ', atk: 10, heal: 0 },
+        { name: '暖炉前のひと休み', atk: 0, heal: 6 },
+        { name: 'かき混ぜスプーン', atk: 9, heal: 0 },
+        { name: '煮えたぎる大鍋', atk: 20, heal: 0 },
+        { name: '甘いひと口', atk: 0, heal: 16 },
+        { name: '湯たんぽ抱え', atk: 10, heal: 8 }
+      ],
+      skill: { name: '吹きこぼれ', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 9, ignoreDefense: false }] }
+    },
+    {
+      id: 'ginro', name: '凍て夜の銀狼', glyph: '狼', maxHp: 144, element: 'dark', series: 4,
+      subTypes: ['獣'],
+      leaderSkill: { name: '群れの遠吠え', text: '呪闇属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'dark', value: 2 }] },
+      trait: { name: '雪原の狩り', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '銀の牙', atk: 24, heal: 0 },
+        { name: '雪穴の休息', atk: 0, heal: 11 },
+        { name: '凍て爪の裂き', atk: 19, heal: 0, fx: { type: 'drain', percent: 30 } },
+        { name: '吹雪の疾走', atk: 22, heal: 0 },
+        { name: '毛皮のぬくもり', atk: 0, heal: 12 },
+        { name: '月影の跳躍', atk: 23, heal: 0 },
+        { name: '凍月の大顎', atk: 35, heal: 0 },
+        { name: '群れの寄り添い', atk: 0, heal: 22 },
+        { name: '霜夜の遠駆け', atk: 17, heal: 11 }
+      ],
+      skill: { name: '白夜の遠吠え', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×14のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 14, ignoreDefense: false }] }
+    },
+    {
+      id: 'yamane', name: '冬籠りのやまね', glyph: '眠', maxHp: 106, element: 'nature', series: 4,
+      subTypes: ['獣'],
+      leaderSkill: { name: 'ぬくぬくの巣', text: '味方全員の最大HPと初期HPを4%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 4 }] },
+      moves: [
+        { name: 'どんぐり投げ', atk: 13, heal: 0 },
+        { name: '冬眠のまどろみ', atk: 0, heal: 11 },
+        { name: 'しっぽはたき', atk: 14, heal: 0 },
+        { name: '木の実かじり', atk: 12, heal: 0 },
+        { name: '枯れ葉の寝床', atk: 2, heal: 8 },
+        { name: '丸まり体当たり', atk: 15, heal: 0 },
+        { name: '寝ぼけの大回転', atk: 22, heal: 0 },
+        { name: '春待ちの夢', atk: 0, heal: 18 },
+        { name: '木のうろの贈り物', atk: 11, heal: 9 }
+      ],
+      skill: { name: '冬籠りの寝息', cd: 4, text: '味方前衛全員を、それぞれ回復力×10回復する。', effects: [{ type: 'heal', amount: 10 }] }
+    },
+    {
+      id: 'shirobato', name: '雪明かりの白鳩', glyph: '鳩', maxHp: 108, element: 'holy', series: 4,
+      subTypes: ['鳥', '使い'],
+      leaderSkill: { name: '平和の羽ばたき', text: '味方の固有スキルのダメージの数字+2（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 2 }] },
+      moves: [
+        { name: '白羽の一閃', atk: 14, heal: 0 },
+        { name: 'オリーブの小枝', atk: 0, heal: 10 },
+        { name: '羽ばたき連打', atk: 13, heal: 0 },
+        { name: '雪空の滑空', atk: 12, heal: 0 },
+        { name: '祈りの羽音', atk: 1, heal: 9 },
+        { name: '光の急降下', atk: 15, heal: 0 },
+        { name: '聖夜の大飛翔', atk: 23, heal: 0 },
+        { name: '安らぎの白羽', atk: 0, heal: 18 },
+        { name: '便りを運ぶ翼', atk: 12, heal: 9 }
+      ],
+      skill: { name: '白羽の舞い', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
+    },
+    {
+      id: 'rousokushi', name: '聖夜の蝋燭職人', glyph: '蝋', maxHp: 140, element: 'fire', series: 4,
+      subTypes: ['職人'],
+      leaderSkill: { name: '蜜蝋の灯火', text: '味方の固有スキルの回復の数字+2（対象1体ごと）。', effects: [{ type: 'skillHealBonus', value: 2 }] },
+      trait: { name: '消えない芯', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '燭台の打ち込み', atk: 22, heal: 0 },
+        { name: '蜜蝋のぬくもり', atk: 0, heal: 13 },
+        { name: '溶け蝋の雫', atk: 17, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: '芯切りばさみ', atk: 21, heal: 0 },
+        { name: '窓辺の灯り', atk: 0, heal: 11 },
+        { name: '灯心のゆらめき', atk: 22, heal: 0 },
+        { name: '千本蝋燭の炎', atk: 34, heal: 0 },
+        { name: '祈りの燭火', atk: 0, heal: 23 },
+        { name: '降誕祭の灯', atk: 16, heal: 12 }
+      ],
+      skill: { name: '燭火の祝福', cd: 4, text: '味方前衛全員を、それぞれ回復力×14回復する。', effects: [{ type: 'heal', amount: 14 }] }
     }
   ];
 
