@@ -3403,6 +3403,111 @@
         { name: '降誕祭の灯', atk: 16, heal: 12 }
       ],
       skill: { name: '燭火の祝福', cd: 4, text: '味方前衛全員を、それぞれ回復力×14回復する。', effects: [{ type: 'heal', amount: 14 }] }
+    },
+    // ---- 自動追加 2026-12-10（第4弾「聖夜の星降り」5日目。★は無作為 2 3 2 1 3 2）----
+    {
+      id: 'skatefairy', name: '氷上のスケート妖精', glyph: '滑', maxHp: 112, element: 'water', series: 4,
+      subTypes: ['妖精'],
+      leaderSkill: { name: '銀盤のきらめき', text: '水脈属性の味方の通常技の攻撃の数字+1（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'water', value: 1 }] },
+      moves: [
+        { name: 'ブレードの一閃', atk: 13, heal: 0 },
+        { name: '氷面のひと滑り', atk: 0, heal: 11 },
+        { name: 'くるくるスピン', atk: 12, heal: 0 },
+        { name: '霜けむりの蹴り', atk: 14, heal: 0 },
+        { name: '凍湖のひと息', atk: 2, heal: 9 },
+        { name: '跳ねる三回転', atk: 13, heal: 0 },
+        { name: '大回転のアクセル', atk: 23, heal: 0 },
+        { name: '銀盤の子守歌', atk: 0, heal: 19 },
+        { name: '氷上のワルツ', atk: 11, heal: 10 }
+      ],
+      skill: { name: '粉雪のスピン', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×10のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 10, ignoreDefense: false }] }
+    },
+    {
+      id: 'kanemori', name: '降誕の鐘守り', glyph: '鐘', maxHp: 144, element: 'holy', series: 4,
+      subTypes: ['聖職者'],
+      leaderSkill: { name: '真夜中の鐘の音', text: '戦闘開始時、味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'startBarrier' }] },
+      trait: { name: '響き渡る鐘', text: '追撃：相手の前衛がピンチ（HP3割以下）なら、通常技がもう1回当たる（2回目は1回目の半分）。', effects: [{ type: 'pursuit', percent: 50, under: 30 }] },
+      moves: [
+        { name: '撞木の一打', atk: 22, heal: 0 },
+        { name: '鐘楼の祈り', atk: 0, heal: 13 },
+        { name: '鐘の守り音', atk: 14, heal: 0, fx: { type: 'guard' } },
+        { name: '聖堂の大鐘', atk: 21, heal: 0 },
+        { name: '清めの余韻', atk: 0, heal: 12 },
+        { name: '鐘の綱引き', atk: 23, heal: 0 },
+        { name: '十二点鐘', atk: 34, heal: 0 },
+        { name: '祝福の鐘の音', atk: 0, heal: 23 },
+        { name: '降誕を告げる鐘', atk: 16, heal: 12 }
+      ],
+      skill: { name: '鳴りわたる聖鐘', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×13のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 13, ignoreDefense: false }] }
+    },
+    {
+      id: 'snowdrop', name: '雪割りのスノードロップ', glyph: '蕾', maxHp: 110, element: 'nature', series: 4,
+      subTypes: ['花', '精霊'],
+      leaderSkill: { name: '雪の下の芽吹き', text: '味方全員の通常技の回復の数字+1（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 1 }] },
+      moves: [
+        { name: '白い花びら打ち', atk: 12, heal: 0 },
+        { name: '雪どけの露', atk: 0, heal: 12 },
+        { name: 'うつむき花の揺れ', atk: 13, heal: 0 },
+        { name: '凍土の根張り', atk: 11, heal: 0 },
+        { name: '冬越しの香り', atk: 3, heal: 9 },
+        { name: '芽吹きの一突き', atk: 14, heal: 0 },
+        { name: '雪原の花吹雪', atk: 22, heal: 0 },
+        { name: '早春の目覚め', atk: 0, heal: 20 },
+        { name: '希望のひとしずく', atk: 10, heal: 11 }
+      ],
+      skill: { name: '雪割りの祈り', cd: 4, text: '味方前衛全員を、それぞれ回復力×11回復する。', effects: [{ type: 'heal', amount: 11 }] }
+    },
+    {
+      id: 'kutsushitaoni', name: '靴下のいたずら小鬼', glyph: '靴', maxHp: 94, element: 'dark', series: 4,
+      subTypes: ['小鬼'],
+      leaderSkill: { name: 'つまみ食いの夜', text: '味方の固有スキルのダメージの数字+1（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 1 }] },
+      moves: [
+        { name: '靴下ぶん回し', atk: 12, heal: 0 },
+        { name: '炭のかけら投げ', atk: 11, heal: 0 },
+        { name: '暖炉わきの昼寝', atk: 0, heal: 7 },
+        { name: '中身すり替え', atk: 10, heal: 0 },
+        { name: 'こっそり味見', atk: 0, heal: 6 },
+        { name: '煙突すべり', atk: 9, heal: 0 },
+        { name: '真夜中の大騒ぎ', atk: 20, heal: 0 },
+        { name: 'ぬくぬく靴下', atk: 0, heal: 15 },
+        { name: '盗み食いの菓子', atk: 9, heal: 8 }
+      ],
+      skill: { name: 'いたずら袋', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 9, ignoreDefense: false }] }
+    },
+    {
+      id: 'aurorahime', name: '極夜のオーロラ姫', glyph: '極', maxHp: 146, element: 'water', series: 4,
+      subTypes: ['精霊', '姫'],
+      leaderSkill: { name: '極光の加護', text: '味方全員の最大HPと初期HPを6%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 6 }] },
+      trait: { name: '凍てぬ心', text: '毒に強い：毒にならない。', effects: [{ type: 'poisonResist' }] },
+      moves: [
+        { name: '極光の帯', atk: 21, heal: 0 },
+        { name: '星明かりの癒し', atk: 0, heal: 14 },
+        { name: '揺らめく光幕', atk: 16, heal: 0, fx: { type: 'weaken', stat: 'atk', percent: 25, turns: 2 } },
+        { name: '凍天の雫', atk: 22, heal: 0 },
+        { name: '夜空のしじま', atk: 0, heal: 12 },
+        { name: '氷晶のきらめき', atk: 21, heal: 0 },
+        { name: '天幕のオーロラ', atk: 33, heal: 0 },
+        { name: '極夜の安らぎ', atk: 0, heal: 25 },
+        { name: '七色の光波', atk: 15, heal: 13 }
+      ],
+      skill: { name: '極光の帳', cd: 4, text: '味方前衛全員を、それぞれ回復力×12回復する。', effects: [{ type: 'heal', amount: 12 }] }
+    },
+    {
+      id: 'kurumiwari', name: '夜更けのくるみ割り兵', glyph: '胡', maxHp: 110, element: 'dark', series: 4,
+      subTypes: ['人形', '兵士'],
+      leaderSkill: { name: '真夜中の行進', text: '反撃：味方の誰でも、自分の HP が3割以下なら通常技の攻撃2倍。', effects: [{ type: 'counter', mult: 2, under: 30 }] },
+      moves: [
+        { name: '木製サーベル', atk: 14, heal: 0 },
+        { name: '油さしの手入れ', atk: 0, heal: 10 },
+        { name: 'くるみ砕き', atk: 15, heal: 0 },
+        { name: '整列の行進', atk: 12, heal: 0 },
+        { name: '塗り直しの休息', atk: 1, heal: 8 },
+        { name: '鉛の号令', atk: 13, heal: 0 },
+        { name: '鼠王討ちの一撃', atk: 24, heal: 0 },
+        { name: 'お菓子の国の夢', atk: 0, heal: 18 },
+        { name: '金のくるみ', atk: 12, heal: 9 }
+      ],
+      skill: { name: '兵隊人形の突撃', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
     }
   ];
 
