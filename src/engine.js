@@ -234,6 +234,10 @@
     const lost = Math.max(0, Math.min(10, Math.floor((unit.maxHp - unit.hp) * 10 / unit.maxHp)));
     return eff.amount + lost * (eff.per || 0);
   }
+  // 冬至の長き夜（frostfall・2026-12-11〜）の基礎ダメージ：その敵の今の HP の percent%（端数切り捨て）
+  function frostfallBase(eff, t) {
+    return Math.floor(t.hp * (eff.percent || 0) / 100);
+  }
   // 出目で強さが変わる固有スキル（auspice・2026-12-04〜）の数字：amount＋出目×per
   function auspiceAmount(state, eff) {
     return eff.amount + (state.dice || 0) * (eff.per || 0);
@@ -536,6 +540,13 @@
       ctx.events.push({ type: 'ko', side, idx: i });
     });
     state.front[side] = state.front[side].filter(i => state.teams[side][i].hp > 0);
+    // リーダースキル evergreen（2026-12-11〜・柊冠の冬王専用）：味方の前衛が倒れるたび、残った前衛全員を「リーダーの回復力×value」ずつ回復
+    //   （回復疲労の影響あり。リーダーが戦闘不能なら起きない。同時に倒れたらその人数ぶん）
+    const ever = fallen.length ? leaderSum(state, side, 'evergreen') : 0;
+    const el = ever > 0 ? state.teams[side][state.leader[side]] : null;
+    if (el && isAlive(el) && frontAlive(state, side).some(i => state.teams[side][i].hp < state.teams[side][i].maxHp)) {
+      healFront(state, ctx, side, ever * fallen.length * unitHeal(el), unitChar(el).leaderSkill.name);
+    }
     return fallen.length;
   }
 
@@ -952,6 +963,17 @@
           return t.cd > before ? `${unitName(t)}（あと${t.cd}）` : '';
         }).filter(Boolean);
         addLog(state, ctx, `［${skill.name}・鎖］${parts.length ? `${team(state, targetSide)}の固有スキルの待ちが${eff.value}増えた：${parts.join('、')}` : '待ちを増やせる敵はいなかった'}`, 'skill');
+      } else if (eff.type === 'frostfall') {
+        // 冬至の長き夜（2026-12-11〜・柊冠の冬王専用）：敵前衛全員に、それぞれ今の HP の percent% のダメージ（結界は有効。これでは倒れない）
+        const parts = frontAlive(state, targetSide).filter(i => state.teams[targetSide][i].hp > 1).map(i => {
+          const t = state.teams[targetSide][i];
+          const r = computeSkillDamage(frostfallBase(eff, t), false, t);
+          const dmg = Math.max(0, Math.min(r.damage, t.hp - 1));
+          damageUnit(state, ctx, targetSide, i, dmg, r.barrier);
+          return `${unitName(t)} ${dmg}${r.barrier ? '（結界で半減）' : ''}（HP ${t.hp}/${t.maxHp}）`;
+        });
+        addLog(state, ctx, `［${skill.name}・今のHPの${eff.percent}%］${team(state, targetSide)}前衛全員にダメージ：${parts.join('、') || '対象なし'}`, 'damage');
+        damaged = true;
       } else if (eff.type === 'damage') {
         const targets = frontAlive(state, targetSide); // 処理開始時の敵前衛だけが対象
         const parts = targets.map(i => {
@@ -1191,6 +1213,10 @@
       if (e.type === 'poison') {
         return { type: 'poison', amount: poisonAmount(state, side, e.value, unit), turns: e.turns,
           targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; return { idx: i, name: unitName(t), resist: !!traitOf(t, 'poisonResist') }; }) };
+      }
+      if (e.type === 'frostfall') {
+        return { type: 'frostfall', percent: e.percent,
+          targets: frontAlive(state, targetSide).map(i => { const t = state.teams[targetSide][i]; const r = computeSkillDamage(frostfallBase(e, t), false, t); return { idx: i, name: unitName(t), damage: Math.max(0, Math.min(r.damage, t.hp - 1)), barrier: r.barrier }; }) };
       }
       if (e.type === 'shackle') {
         return { type: 'shackle', value: e.value,

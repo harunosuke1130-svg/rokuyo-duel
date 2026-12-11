@@ -116,6 +116,7 @@
    *   lowDice          {dice:[1,2], atk, heal}     出目が dice のどれかのとき、味方の通常技の攻撃に atk・回復に heal を加算（攻撃0・回復0の技は除く）
    *   presents         {value}                     自分のターンの開始時、固有スキルの残り待ちがいちばん長い味方（生存）の待ちを value 減らす（サンタクロース専用・2026-12-06〜）
    *   punish           {value}                     お仕置き：敵が固有スキルを使うたび、使った敵に「リーダーの攻撃力×value」のダメージ（これでは倒れない。HP1で止まる。クランプス専用・2026-12-07〜）
+   *   evergreen        {value}                     常緑：味方の前衛が倒れるたび、残った味方の前衛全員を「リーダーの回復力×value」ずつ回復（回復疲労の影響あり。柊冠の冬王専用・2026-12-11〜）
    *   thorns           {percent}                   棘：敵の通常技で味方の前衛がダメージを受けると、使った敵にその合計の percent% が返る（棘では倒れない。HP1で止まる。星4専用）
    * skill.effects の種類:
    *   atkMultiplier {value}          このターンの通常技の攻撃を value 倍
@@ -123,6 +124,7 @@
    *   heal          {amount}         味方の生存前衛全員をそれぞれ回復
    *   giftHeal      {amount}         後衛も含めた味方の生存キャラ全員をそれぞれ回復（サンタクロース専用・2026-12-06〜）
    *   shackle       {value}          敵の生存キャラ全員（後衛も）の固有スキルの待ちを value 増やす（各自の待ちの最大まで。クランプス専用・2026-12-07〜）
+   *   frostfall     {percent}        敵の生存前衛全員に、それぞれ今のHPの percent% のダメージ（結界は有効。これでは倒れない。柊冠の冬王専用・2026-12-11〜）
    *   barrier                        味方の生存前衛全員に結界（すでに持つキャラは変化なし）
    *   reroll                         確定した数字を振り直す
    *   damage        {amount, ignoreDefense}  敵の生存前衛全員にそれぞれ直接ダメージ（属性倍率なし）
@@ -3508,6 +3510,110 @@
         { name: '金のくるみ', atk: 12, heal: 9 }
       ],
       skill: { name: '兵隊人形の突撃', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
+    },
+    // ---- 自動追加 2026-12-11（第4弾「聖夜の星降り」6日目。★は無作為 1 2 4 2 1 1）----
+    {
+      id: 'topstar', name: 'ツリーのてっぺん星', glyph: '頂', maxHp: 96, element: 'holy', series: 4,
+      subTypes: ['星', '飾り'],
+      leaderSkill: { name: '星の知らせ', text: '聖光属性の味方の通常技の攻撃の数字+1（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'holy', value: 1 }] },
+      moves: [
+        { name: 'きらきら瞬き', atk: 11, heal: 0 },
+        { name: '星くずの光', atk: 0, heal: 8 },
+        { name: 'とんがり突き', atk: 12, heal: 0 },
+        { name: '願いの光', atk: 0, heal: 7 },
+        { name: 'ちかちか点滅', atk: 10, heal: 0 },
+        { name: '金紙の輝き', atk: 9, heal: 0 },
+        { name: '流れ星の願い', atk: 20, heal: 0 },
+        { name: '聖夜の道しるべ', atk: 0, heal: 15 },
+        { name: '夜空の目印', atk: 9, heal: 8 }
+      ],
+      skill: { name: '星に願いを', cd: 4, text: '味方前衛全員を、それぞれ回復力×10回復する。', effects: [{ type: 'heal', amount: 10 }] }
+    },
+    {
+      id: 'gluhwein', name: '温葡萄酒の樽番', glyph: '樽', maxHp: 112, element: 'fire', series: 4,
+      subTypes: ['商人'],
+      leaderSkill: { name: '冬市のにぎわい', text: '猛火属性の味方の通常技の攻撃の数字+1（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'fire', value: 1 }] },
+      moves: [
+        { name: '熱いひと注ぎ', atk: 14, heal: 0 },
+        { name: '樽転がし', atk: 13, heal: 0 },
+        { name: '香辛料のぬくもり', atk: 0, heal: 10 },
+        { name: '樽板たたき', atk: 15, heal: 0 },
+        { name: '湯気のひと口', atk: 2, heal: 8 },
+        { name: '栓抜き打ち', atk: 13, heal: 0 },
+        { name: '大樽の大転がし', atk: 24, heal: 0 },
+        { name: '蜂蜜とシナモン', atk: 0, heal: 19 },
+        { name: '冬市の乾杯', atk: 12, heal: 9 }
+      ],
+      skill: { name: '煮えたぎる大樽', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×11のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 11, ignoreDefense: false }] }
+    },
+    {
+      id: 'hollyking', name: '柊冠の冬王', glyph: '冠', maxHp: 176, element: 'nature', series: 4,
+      subTypes: ['精霊', '王'],
+      leaderSkill: { name: '常緑の誓い', text: '味方の前衛が倒れるたび、残った味方の前衛全員を、それぞれリーダーの回復力×6回復する（回復疲労の影響を受ける。リーダーが戦闘不能なら起きない）。', effects: [{ type: 'evergreen', value: 6 }] },
+      trait: { name: '枯れぬ常緑', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '柊の葉刃', atk: 22, heal: 0 },
+        { name: '常緑の息吹', atk: 0, heal: 16 },
+        { name: '冬枯れの棘', atk: 18, heal: 0 },
+        { name: '冬至の大枝', atk: 24, heal: 0 },
+        { name: '雪下の根', atk: 0, heal: 14 },
+        { name: '柊の冠打ち', atk: 14, heal: 18 },
+        { name: '長き夜の王威', atk: 36, heal: 0 },
+        { name: '常緑の再生', atk: 0, heal: 28 },
+        { name: '柊王の祝宴', atk: 18, heal: 16 }
+      ],
+      skill: { name: '冬至の長き夜', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×6のダメージ（属性倍率なし・結界は有効）。さらに、敵前衛全員に、それぞれ今のHPの8%のダメージ（結界は有効。これでは倒れない）。', effects: [{ type: 'damage', amount: 6, ignoreDefense: false }, { type: 'frostfall', percent: 8 }] }
+    },
+    {
+      id: 'matsurisu', name: '松ぼっくりの森りす', glyph: '松', maxHp: 112, element: 'nature', series: 4,
+      subTypes: ['獣'],
+      leaderSkill: { name: '冬じたくの知恵', text: '味方全員の通常技の回復の数字+1（回復0の技は除く）。', effects: [{ type: 'healBonus', value: 1 }] },
+      moves: [
+        { name: '松かさ投げ', atk: 13, heal: 0 },
+        { name: '木の実の蓄え', atk: 0, heal: 11 },
+        { name: 'しっぽはたき', atk: 12, heal: 0 },
+        { name: '雪枝渡り', atk: 14, heal: 0 },
+        { name: '冬ごもり前のひと休み', atk: 3, heal: 8 },
+        { name: '前歯かじり', atk: 12, heal: 0 },
+        { name: '大松かさ落とし', atk: 23, heal: 0 },
+        { name: 'ふかふか巣ごもり', atk: 0, heal: 19 },
+        { name: '森の贈りもの', atk: 10, heal: 10 }
+      ],
+      skill: { name: 'どんぐりの隠し場所', cd: 4, text: '味方前衛全員を、それぞれ回復力×11回復する。', effects: [{ type: 'heal', amount: 11 }] }
+    },
+    {
+      id: 'matchuri', name: 'マッチ売りの少女', glyph: '燐', maxHp: 92, element: 'fire', series: 4,
+      subTypes: ['人間'],
+      leaderSkill: { name: '炎のまぼろし', text: '味方の固有スキルのダメージの数字+1（対象1体ごと）。', effects: [{ type: 'skillDamageBonus', value: 1 }] },
+      moves: [
+        { name: 'マッチの火', atk: 11, heal: 0 },
+        { name: 'ひとすりの暖', atk: 0, heal: 7 },
+        { name: '炎の幻', atk: 12, heal: 0 },
+        { name: '小さな灯火', atk: 10, heal: 0 },
+        { name: '夢見のぬくもり', atk: 1, heal: 6 },
+        { name: '火の粉はじき', atk: 9, heal: 0 },
+        { name: '束ねたマッチ', atk: 20, heal: 0 },
+        { name: '祖母のまぼろし', atk: 0, heal: 15 },
+        { name: '最後の一本', atk: 10, heal: 7 }
+      ],
+      skill: { name: '幻の燭台', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 9, ignoreDefense: false }] }
+    },
+    {
+      id: 'hitsujikai', name: '祈りの小さな羊飼い', glyph: '羊', maxHp: 96, element: 'holy', series: 4,
+      subTypes: ['人間'],
+      leaderSkill: { name: '野辺の見張り', text: '味方全員の最大HPと初期HPを5%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 5 }] },
+      moves: [
+        { name: '羊飼いの杖', atk: 10, heal: 0 },
+        { name: '野の祈り', atk: 0, heal: 9 },
+        { name: '呼び子の笛', atk: 9, heal: 0 },
+        { name: '星を仰ぐ', atk: 0, heal: 7 },
+        { name: '羊の群れ押し', atk: 11, heal: 0 },
+        { name: '毛布くるみ', atk: 2, heal: 5 },
+        { name: '天使の告げ知らせ', atk: 19, heal: 0 },
+        { name: '飼い葉桶の安らぎ', atk: 0, heal: 16 },
+        { name: '野辺の聖歌', atk: 9, heal: 8 }
+      ],
+      skill: { name: '羊毛の守り', cd: 4, text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'barrier' }] }
     }
   ];
 

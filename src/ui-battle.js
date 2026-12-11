@@ -1157,7 +1157,7 @@
           schedule(() => { rowRing(actEv.side, actEl); trail(caster(), $(actEv.side === bt.me ? '#ally-front' : '#enemy-front'), actEl, Math.max(1, tTrail), 'boost'); }, at);
           schedule(() => { releaseBoostedMoves(); popBoostedMoves(); }, at + tTrail);
           t = at + tTrail + gap;
-        } else if (eff.type === 'heal' || eff.type === 'barrier' || eff.type === 'damage' || eff.type === 'siphon' || eff.type === 'venomBurst' || eff.type === 'engulf' || eff.type === 'rampage' || eff.type === 'auspice') {
+        } else if (eff.type === 'heal' || eff.type === 'barrier' || eff.type === 'damage' || eff.type === 'siphon' || eff.type === 'venomBurst' || eff.type === 'engulf' || eff.type === 'rampage' || eff.type === 'auspice' || eff.type === 'frostfall') {
           const g = takeGroup(eff.type === 'heal' || eff.type === 'barrier' ? eff.type : 'damage');
           if (!g) return;
           const at = t;
@@ -1451,6 +1451,7 @@
       if (p.type === 'fatigueReset') return `<div class="pv-line"><span class="pv-range heal">味方</span>${p.used ? '回復疲労はこの戦闘ではもう消せない（1戦に1回）' : p.notYet ? 'まだ回復疲労がないので、疲労を消す力は取っておく（疲労してから使うと消せる）' : `回復疲労をなくす（今の回復${p.percent}%→${p.after}%・1戦に1回）`}</div>`;
       if (p.type === 'siphon') return `<div class="pv-line"><span class="pv-range dmg">敵前衛全員</span><span class="pv-base">${p.base}ダメージ（属性倍率なし・結界有効）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} <b>-${t.damage}</b>${t.barrier ? ' <i class="adv">結界で半減</i>' : ''}</span>`).join('')}</div><div class="pv-line"><span class="pv-range heal">味方前衛全員</span><span class="pv-base">与えた合計の${p.percent}%（${p.heal}）をそれぞれ回復</span></div><div class="chips">${p.allies.map(t => `<span class="chip heal">${esc(t.name)} <b>+${t.effective}</b></span>`).join('')}</div>`;
       if (p.type === 'auspice') return `<div class="pv-line"><span class="pv-range dmg">敵前衛全員</span><span class="pv-base">${p.base}ダメージ（属性倍率なし・結界有効${p.dice ? `・出目${p.dice}で数字${p.amount}` : ''}）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} <b>-${t.damage}</b>${t.barrier ? ' <i class="adv">結界で半減</i>' : ''}</span>`).join('')}</div>`;
+      if (p.type === 'frostfall') return `<div class="pv-line"><span class="pv-range dmg">敵前衛全員</span><span class="pv-base">今のHPの${p.percent}%のダメージ（結界有効・これでは倒れない）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} <b>-${t.damage}</b>${t.barrier ? ' <i class="adv">結界で半減</i>' : ''}</span>`).join('')}</div>`;
       if (p.type === 'rampage') return `<div class="pv-line"><span class="pv-range dmg">敵前衛全員</span><span class="pv-base">${p.base}ダメージ（属性倍率なし・結界有効${p.extra ? `・HPが減って数字+${p.extra}` : ''}）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} <b>-${t.damage}</b>${t.barrier ? ' <i class="adv">結界で半減</i>' : ''}</span>`).join('')}</div>`;
       if (p.type === 'engulf') return `<div class="pv-line"><span class="pv-range dmg">HPがいちばん少ない敵前衛1体</span><span class="pv-base">${p.base}ダメージ（防御・結界無視）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} <b>-${t.damage}</b></span>`).join('') || '（対象なし）'}</div>`;
       if (p.type === 'venomBurst') return `<div class="pv-line"><span class="pv-range dmg">毒の敵前衛</span><span class="pv-base">残りの毒の${p.mult}倍をまとめて与える（防御・結界無視・毒は消える）</span></div><div class="chips">${p.targets.map(t => `<span class="chip dmg">${esc(t.name)} ${t.poisoned ? `<b>-${t.damage}</b>` : '（毒なし）'}</span>`).join('')}</div>`;
@@ -1465,7 +1466,7 @@
   }
   // 対象範囲を短く
   function skillRange(ch) {
-    const t = ch.skill.effects.map(e => ({ damage: '敵前衛全員', heal: '味方前衛全員', barrier: '味方前衛全員', atkMultiplier: 'このターンの通常技', atkBonus: 'このターンの通常技', reroll: '出目', chooseDice: '出目', fatigueReset: '味方の回復疲労', poison: '敵前衛全員', siphon: '敵前衛全員・味方前衛全員', venomBurst: '毒の敵前衛', cleanse: '味方前衛全員', curse: '敵前衛全員', engulf: 'HPがいちばん少ない敵前衛1体', rampage: '敵前衛全員', auspice: '敵前衛全員', shackle: '敵全員の固有スキル' }[e.type]) || '');
+    const t = ch.skill.effects.map(e => ({ damage: '敵前衛全員', heal: '味方前衛全員', barrier: '味方前衛全員', atkMultiplier: 'このターンの通常技', atkBonus: 'このターンの通常技', reroll: '出目', chooseDice: '出目', fatigueReset: '味方の回復疲労', poison: '敵前衛全員', siphon: '敵前衛全員・味方前衛全員', venomBurst: '毒の敵前衛', cleanse: '味方前衛全員', curse: '敵前衛全員', engulf: 'HPがいちばん少ない敵前衛1体', rampage: '敵前衛全員', auspice: '敵前衛全員', shackle: '敵全員の固有スキル', frostfall: '敵前衛全員' }[e.type]) || '');
     return t.filter((x, i) => x && t.indexOf(x) === i).join('・');
   }
 
@@ -1495,7 +1496,8 @@
     engulf: { icon: '✦', when: 'すぐ（1体にダメージ）' },
     rampage: { icon: '✦', when: 'すぐ（その場でダメージ）' },
     auspice: { icon: '✦', when: 'すぐ（その場でダメージ）' },
-    shackle: { icon: '✦', when: 'すぐ（敵の固有スキルの待ち）' }
+    shackle: { icon: '✦', when: 'すぐ（敵の固有スキルの待ち）' },
+    frostfall: { icon: '❄', when: 'すぐ（その場でダメージ）' }
   };
   function skillHeadline(side, idx) {
     const s = bt.state;
@@ -1512,6 +1514,7 @@
       else if (p.type === 'reroll') { big = '振り直し'; sub = mine && s.dice ? `今の出目 ${s.dice} を振り直す` : '確定した出目を振り直す'; }
       else if (p.type === 'siphon') { big = `ダメージ ${p.base}`; sub = `敵前衛全員・与えた合計の${p.percent}%で味方前衛全員が回復`; }
       else if (p.type === 'auspice') { big = `ダメージ ${p.base}`; sub = p.dice ? `敵前衛全員・出目${p.dice}で数字${p.amount}（結界は有効）` : '敵前衛全員・出目が大きいほど強い（結界は有効）'; }
+      else if (p.type === 'frostfall') { big = `今のHPの${p.percent}%`; sub = '敵前衛全員・HPが多い敵ほど大きい（結界は有効・これでは倒れない）'; }
       else if (p.type === 'rampage') { big = `ダメージ ${p.base}`; sub = p.extra ? `敵前衛全員・HPが減って数字+${p.extra}（結界は有効）` : '敵前衛全員・HPが減るほど強い（結界は有効）'; }
       else if (p.type === 'engulf') { big = `ダメージ ${p.base}`; sub = p.targets.length ? `${p.targets[0].name}（HPがいちばん少ない敵前衛）・防御無視` : 'HPがいちばん少ない敵前衛1体・防御無視'; }
       else if (p.type === 'venomBurst') { const tot = p.targets.reduce((a, t) => a + t.damage, 0); big = tot ? `毒の開花 ${tot}` : '毒の開花'; sub = p.targets.some(t => t.poisoned) ? `毒の敵前衛に、残りの毒の${p.mult}倍をまとめて（毒は消える）` : '今は毒の敵前衛がいない'; }

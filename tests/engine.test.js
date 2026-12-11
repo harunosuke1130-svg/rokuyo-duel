@@ -1199,3 +1199,39 @@ test('黒森のクランプス（リーダー）：敵が固有スキルを使�
   assert.ok(E.useSkill(s4, 'player', 0, null).ok);
   assert.equal(s4.teams.player[0].hp, s4.teams.player[0].maxHp, '相手のリーダーでなければ起きない');
 });
+
+// 星4「柊冠の冬王」（2026-12-11）：今の HP の割合のダメージ（frostfall）と、味方の前衛が倒れると回復するリーダー（evergreen）
+test('柊冠の冬王：星4で、初期構成が技力の上限内', () => {
+  assert.equal(E.starsOf('hollyking'), 4);
+  assert.equal(E.loadoutError('hollyking', E.defaultLoadout('hollyking')), null);
+});
+test('柊冠の冬王：スキルは攻撃力×6のダメージのあと、敵前衛全員に今のHPの8%（倒れない）', () => {
+  const s = star4Battle(['hollyking', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen'], null);
+  s.teams.cpu[2].hp = 8;   // 攻撃力×6 で残り2 → 8% は 0
+  assert.ok(E.roll(s, 'player', fixed(3)).ok);
+  const pv = E.previewSkill(s, 'player', 0);
+  assert.equal(pv[1].type, 'frostfall');
+  assert.equal(pv[1].percent, 8);
+  assert.ok(E.useSkill(s, 'player', 0, null).ok);
+  const hp0 = s.teams.cpu[0].maxHp - 6;
+  assert.equal(s.teams.cpu[0].hp, hp0 - Math.floor(hp0 * 8 / 100));
+  assert.equal(s.teams.cpu[2].hp, 2, 'これでは倒れない');
+});
+test('柊冠の冬王（リーダー）：味方の前衛が倒れると、残った前衛全員を回復力×6回復', () => {
+  const make = leader => {
+    const s = oldScale(E.createBattle(C, ['hollyking', 'gessen', 'gyakufu', 'kohaku', 'yoiyami', 'ryogen']));
+    assert.ok(E.chooseFormation(s, 'player', [0, 1, 2], null).ok);
+    assert.ok(E.chooseFormation(s, 'cpu', [0, 1, 2], leader).ok);
+    assert.ok(E.rollInitiative(s, playerFirst()).ok);
+    s.teams.cpu[0].hp -= 50; s.teams.cpu[1].hp = 1; s.teams.cpu[2].hp -= 50;
+    let d = 1;
+    while (!(E.unitMove(s.teams.player[0], d).atk > 0)) d++;
+    assert.ok(E.roll(s, 'player', fixed(d)).ok);
+    assert.ok(E.useMove(s, 'player', 0).ok);
+    return s;
+  };
+  const a = make(0), b = make(null);
+  assert.equal(a.teams.cpu[1].hp, 0);
+  assert.equal(a.teams.cpu[0].hp - b.teams.cpu[0].hp, 6);
+  assert.equal(a.teams.cpu[2].hp - b.teams.cpu[2].hp, 6);
+});
