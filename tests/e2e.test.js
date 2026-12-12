@@ -442,7 +442,7 @@ test('mobile: 戦闘画面（長押ししてスワイプで交代・すぐ動か
 });
 
 test('mobile: 戦闘画面（サイコロで数字・カードの絵で詳細・確認してから固有スキル・敵は確認のみ・★と属性枠）', async () => {
-  const { ctx, page, errors } = await open('mobile', 'fast=1&seed=14');
+  const { ctx, page, errors } = await open('mobile', 'fast=1&seed=15');
   await H.startLocal(page, '軍師', { claim: false });
   await page.click('[data-go="match"]');
   await page.click('[data-match="free"]');

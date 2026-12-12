@@ -3614,6 +3614,77 @@
         { name: '野辺の聖歌', atk: 9, heal: 8 }
       ],
       skill: { name: '羊毛の守り', cd: 4, text: '味方前衛全員に結界を付ける（各自、次に受ける防御可能なダメージ1回を半減）。', effects: [{ type: 'barrier' }] }
+    },
+    // ---- 自動追加 2026-12-12（第4弾「聖夜の星降り」7日目・最終日。★は無作為 2 1 3 3（残り4体））----
+    {
+      id: 'yukiusagi', name: '聖夜の雪うさぎ', glyph: '兎', maxHp: 110, element: 'water', series: 4,
+      subTypes: ['獣'],
+      leaderSkill: { name: '白い毛並み', text: '味方全員の最大HPと初期HPを4%上げる（端数切り捨て）。', effects: [{ type: 'maxHp', scope: 'all', percent: 4 }] },
+      moves: [
+        { name: '雪原の跳ね蹴り', atk: 14, heal: 0 },
+        { name: '雪見のひと休み', atk: 0, heal: 11 },
+        { name: '長耳はたき', atk: 13, heal: 0 },
+        { name: '白い毛玉突き', atk: 12, heal: 0 },
+        { name: '雪穴のぬくもり', atk: 2, heal: 8 },
+        { name: '跳ね回り', atk: 14, heal: 0 },
+        { name: '月夜の大跳躍', atk: 23, heal: 0 },
+        { name: '雪うさぎの寝床', atk: 0, heal: 19 },
+        { name: '雪原のかけっこ', atk: 11, heal: 10 }
+      ],
+      skill: { name: '粉雪けむり', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×10のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 10, ignoreDefense: false }] }
+    },
+    {
+      id: 'fuyukoumori', name: '冬眠のこうもり', glyph: '蝠', maxHp: 94, element: 'dark', series: 4,
+      subTypes: ['獣'],
+      leaderSkill: { name: '洞窟の群れ', text: '呪闇属性の味方の通常技の攻撃の数字+1（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'dark', value: 1 }] },
+      moves: [
+        { name: '羽ばたき噛みつき', atk: 12, heal: 0 },
+        { name: '逆さ吊りの眠り', atk: 0, heal: 7 },
+        { name: '超音波', atk: 11, heal: 0 },
+        { name: '洞窟の暗がり', atk: 0, heal: 6 },
+        { name: '夜空の旋回', atk: 10, heal: 0 },
+        { name: '冷たい翼打ち', atk: 9, heal: 0 },
+        { name: '冬眠明けの急襲', atk: 20, heal: 0 },
+        { name: '洞穴の冬ごもり', atk: 0, heal: 15 },
+        { name: '夜明け前の舞', atk: 9, heal: 8 }
+      ],
+      skill: { name: '群れの羽音', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×9のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 9, ignoreDefense: false }] }
+    },
+    {
+      id: 'yukijoou', name: '白銀の雪の女王', glyph: '霜', maxHp: 146, element: 'water', series: 4,
+      subTypes: ['精霊', '王族'],
+      leaderSkill: { name: '氷の宮殿', text: '水脈属性の味方の通常技の攻撃の数字+2（攻撃0の技は除く）。', effects: [{ type: 'atkBonus', scope: 'element', element: 'water', value: 2 }] },
+      trait: { name: '凍らぬ心臓', text: '根性：1戦に1回、倒れるダメージを受けても HP1 で耐える（HP が2以上のとき）。', effects: [{ type: 'guts' }] },
+      moves: [
+        { name: '氷柱の王笏', atk: 22, heal: 0 },
+        { name: '雪の衣のぬくもり', atk: 0, heal: 13 },
+        { name: '氷鏡の破片', atk: 17, heal: 0, fx: { type: 'multi', hits: 3 } },
+        { name: '吹雪の号令', atk: 22, heal: 0 },
+        { name: '凍てる抱擁', atk: 0, heal: 12 },
+        { name: '雪華の結晶', atk: 21, heal: 0 },
+        { name: '永久凍土の玉座', atk: 34, heal: 0 },
+        { name: '白銀の静寂', atk: 0, heal: 24 },
+        { name: '雪の女王の口づけ', atk: 15, heal: 13 }
+      ],
+      skill: { name: '雪嵐の行進', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×14のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 14, ignoreDefense: false }] }
+    },
+    {
+      id: 'befana', name: '箒乗りのベファーナ', glyph: '箒', maxHp: 140, element: 'dark', series: 4,
+      subTypes: ['魔女'],
+      leaderSkill: { name: '老魔女の意地', text: '反撃：味方の誰でも、自分がピンチ（HP3割以下）のとき通常技の攻撃2倍。', effects: [{ type: 'counter', mult: 2, under: 30 }] },
+      trait: { name: '夜明け前の訪問', text: '先手：戦闘で自分の陣営の最初のターンだけ、通常技の攻撃1.5倍。', effects: [{ type: 'firstStrike', mult: 1.5 }] },
+      moves: [
+        { name: '箒の一撃', atk: 23, heal: 0 },
+        { name: '炭のおまけ', atk: 0, heal: 12 },
+        { name: '灰かぶりの呪い', atk: 16, heal: 0, fx: { type: 'poison', value: 3, turns: 3 } },
+        { name: '夜空の箒乗り', atk: 22, heal: 0 },
+        { name: '甘い飴の包み', atk: 0, heal: 11 },
+        { name: '煙突の落とし物', atk: 22, heal: 0 },
+        { name: '公現祭の大旋回', atk: 34, heal: 0 },
+        { name: '良い子への贈り物', atk: 0, heal: 22 },
+        { name: '箒と飴の夜', atk: 16, heal: 12 }
+      ],
+      skill: { name: '炭袋の雨', cd: 4, text: '敵前衛全員に、それぞれ攻撃力×13のダメージ（属性倍率なし・結界は有効）。', effects: [{ type: 'damage', amount: 13, ignoreDefense: false }] }
     }
   ];
 
